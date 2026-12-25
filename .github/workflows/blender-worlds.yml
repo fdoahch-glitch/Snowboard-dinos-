@@ -20,6 +20,7 @@ jobs:
       - name: Aplicar mejoras del HTML de referencia
         run: |
           node --check scripts/apply-jurasico-upgrades.mjs
+          node --check art/jurasico-progression.js
           node scripts/apply-jurasico-upgrades.mjs
       - name: Instalar Blender
         run: |
