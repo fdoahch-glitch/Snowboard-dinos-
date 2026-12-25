@@ -22,10 +22,10 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Set up Node.js
+      - name: Set up Node.js 24 (required by Capacitor 9)
         uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 24
 
       - name: Set up Java
         uses: actions/setup-java@v4
@@ -35,9 +35,14 @@ jobs:
 
       - name: Set up Android SDK
         uses: android-actions/setup-android@v4
+        with:
+          packages: platform-tools
 
       - name: Install JavaScript dependencies
-        run: npm install
+        run: npm install --no-audit --no-fund
+
+      - name: Verify Capacitor CLI runtime
+        run: npx cap --version
 
       - name: Copy original game into Capacitor web directory
         run: npm run prepare:web
