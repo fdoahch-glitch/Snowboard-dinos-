@@ -2,7 +2,7 @@
   "name": "snowboard-dinos-android",
   "version": "1.0.0",
   "private": true,
-  "description": "Contenedor Android para Snowboard Dinos con mundo Cordillera Austral integrado desde Blender.",
+  "description": "Contenedor Android para Snowboard Dinos con mundos Cordillera Austral y Valle Jurásico generados en Blender.",
   "engines": { "node": ">=24.0.0" },
   "scripts": {
     "prepare:web": "node scripts/prepare-web.mjs",
