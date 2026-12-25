@@ -24,7 +24,10 @@ for i,p in enumerate(P):
  tangent=(P[min(i+1,n-1)]-P[max(i-1,0)]).normalized(); side=Vector((tangent.z,0,-tangent.x)).normalized(); t=i/(n-1)
  for j in range(across+1):
   u=2*j/across-1; q=p+side*(u*(7.8+1.2*sin(t*8*pi))*.5); q.y+=.10*sin(t*13*pi)*u*3.9; verts.append(tuple(q))
+flight_ranges=[(.216,.244),(.516,.544),(.776,.804)]
 for i in range(n-1):
+ mid=(i+.5)/(n-1)
+ if any(lo<=mid<=hi for lo,hi in flight_ranges): continue
  for j in range(across):
   a=i*(across+1)+j; faces.append((a,a+across+1,a+across+2,a+1))
 me=bpy.data.meshes.new("Malla continua"); me.from_pydata(verts,[],faces); me.materials.append(snow); me.update()
@@ -44,7 +47,8 @@ for sg in (-1,1):
 # Tres rampas y señales de salto visibles
 jumps=[]
 for k,t in enumerate((.23,.53,.79),1):
- i=int(t*(n-1)); p=P[i]; jumps.append({"at":t,"launch":True})
+ i=int(t*(n-1)); p=P[i]
+ jumps.append({"at":t,"gapStart":round(t-.014,4),"gapEnd":round(t+.014,4),"launch":True,"flightDistance":round((.028*304),2),"arcHeight":4.0})
  bpy.ops.mesh.primitive_cube_add(size=1,location=(p.x,p.y+1.6,p.z)); o=bpy.context.object; o.name="Señal SALTO "+str(k); o.dimensions=(5.5,.22,1); o.data.materials.append(orange)
  bpy.ops.object.transform_apply(location=False,rotation=False,scale=True)
 # Pinos y rocas en laderas, fuera de la calzada
@@ -76,5 +80,5 @@ for o in scn.objects:
 bpy.context.view_layer.objects.active=road
 bpy.ops.export_scene.gltf(filepath="assets/models/raw/mundo_01_cordillera.glb",export_format="GLB",use_selection=True,export_apply=True)
 route=[{"x":round(p.x,3),"y":round(p.y,3),"z":round(p.z,3)} for i,p in enumerate(P) if i%3==0 or i==n-1]
-json.dump({"id":"mundo_01_cordillera","name":"Cordillera Austral","kind":"downhill","closed":False,"roadWidth":7.8,"centerline":route,"jumps":jumps,"features":["serpentine","banked_turns","three_jumps","ice_tunnel","pine_forest","glacier_lake"]},open("assets/tracks/mundo_01_cordillera.json","w"),ensure_ascii=False,indent=2)
+json.dump({"id":"mundo_01_cordillera","name":"Cordillera Austral","kind":"downhill","closed":False,"roadWidth":7.8,"centerline":route,"jumps":jumps,"flightGaps":[{"start":round(t-.014,4),"end":round(t+.014,4)} for t in (.23,.53,.79)],"features":["serpentine","banked_turns","three_jumps","ice_tunnel","pine_forest","glacier_lake"]},open("assets/tracks/mundo_01_cordillera.json","w"),ensure_ascii=False,indent=2)
 print("MUNDO_01_OK",len(route),"puntos")
