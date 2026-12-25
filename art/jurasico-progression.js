@@ -50,7 +50,7 @@ function careerMenu(){
  const l=level(),d=daily(),total=Object.values(C.stars).reduce((a,b)=>a+b,0);
  let html='<div class="logo" style="font-size:40px">Tu carrera</div><p class="sub">Nivel '+l+': '+(C.xp-xpFor(l))+' de '+(xpFor(l+1)-xpFor(l))+' XP. Estrellas: '+total+' de 45. Tienes '+save.coins+' G.</p>';
  html+='<h3>Contratos de hoy</h3><div class="grid">'+DAILY.map(([n,k,g])=>'<div class="card"><strong>'+n+'</strong><div>'+(d.done[k]?'Cumplido':Math.min(d.p[k]||0,g)+' de '+g)+'</div><small>150 G y 100 XP</small></div>').join('')+'</div>';
- html+='<h3>Mejoras</h3><div class="grid>'+UP.map(([id,n])=>{const v=getUp(id),c=200*(v+1);return '<div class="card"><strong>'+n+'</strong><div>Nivel '+v+' de 5</div><button class="action" data-up="'+id+'" '+(v>=5||save.coins<c?'disabled':'')+'>'+(v>=5?'Al máximo':'Mejorar, '+c+' G')+'</button></div>'}).join('')+'</div>';
+ html+='<h3>Mejoras</h3><div class="grid">'+UP.map(([id,n])=>{const v=getUp(id),c=200*(v+1);return '<div class="card"><strong>'+n+'</strong><div>Nivel '+v+' de 5</div><button class="action" data-up="'+id+'" '+(v>=5||save.coins<c?'disabled':'')+'>'+(v>=5?'Al máximo':'Mejorar, '+c+' G')+'</button></div>'}).join('')+'</div>';
  html+='<h3>Estrellas por pista</h3><div class="grid">'+TRACKS.map((t,i)=>'<div class="card"><small>'+t.name+'</small><div>'+stars(C.stars[i]||0)+'</div></div>').join('')+'</div><div class="row"><button class="action dark" id="back">Volver al menú</button></div>';
  showPanel(html);
  $('panel').querySelectorAll('[data-up]').forEach(b=>b.onclick=()=>{const id=b.dataset.up,v=getUp(id),c=200*(v+1);if(v>=5||save.coins<c)return;save.coins-=c;if(id==='flow')C.flow++;else save.upgrades[id]=v+1;persist();careerMenu()});
