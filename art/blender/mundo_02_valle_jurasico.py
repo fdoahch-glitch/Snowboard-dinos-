@@ -150,7 +150,7 @@ for x,y,z in [(-54,-22,-82),(55,-57,-255),(-58,-88,-354)]:
 world=bpy.context.scene.world or bpy.data.worlds.new("Cielo jurásico"); bpy.context.scene.world=world; world.use_nodes=True
 world.node_tree.nodes["Background"].inputs[0].default_value=(.22,.38,.43,1); world.node_tree.nodes["Background"].inputs[1].default_value=.65
 bpy.ops.object.light_add(type="AREA",location=(30,160,70)); light=bpy.context.object; light.data.energy=6500; light.data.shape="DISK"; light.data.size=75
-bpy.ops.object.camera_add(location=(5,430,-160)); cam=bpy.context.object; cam.rotation_euler=(pi/2,0,0); cam.data.type="ORTHO"; cam.data.ortho_scale=570
+bpy.ops.object.camera_add(location=(5,430,-160)); cam=bpy.context.object; cam.rotation_euler=(-pi/2,0,0); cam.data.type="ORTHO"; cam.data.ortho_scale=570
 scene=bpy.context.scene; scene.camera=cam; scene.render.engine="CYCLES"; scene.cycles.samples=16
 scene.render.resolution_x=800; scene.render.resolution_y=1200; scene.render.resolution_percentage=75
 scene.render.image_settings.file_format="PNG"; scene.render.image_settings.color_mode="RGBA"; scene.render.filepath="assets/models/preview/mundo_02_valle_jurasico.png"
