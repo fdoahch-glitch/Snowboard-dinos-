@@ -3,7 +3,7 @@
   "name": "Cordillera Austral",
   "kind": "downhill",
   "closed": false,
-  "roadWidth": 7.8,
+  "roadWidth": 24.0,
   "centerline": [
     {
       "x": -2.0,
