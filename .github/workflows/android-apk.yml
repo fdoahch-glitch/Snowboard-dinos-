@@ -8,6 +8,7 @@ on:
       - "package.json"
       - "capacitor.config.json"
       - "scripts/**"
+      - "assets/**"
       - ".github/workflows/android-apk.yml"
   pull_request:
     branches: [main]
@@ -49,11 +50,17 @@ jobs:
       - name: Copy original HTML into Capacitor web directory
         run: npm run prepare:web
 
+      - name: Integrate Cordillera Austral runtime and Blender assets
+        run: npm run integrate:world
+
       - name: Apply runtime performance optimizations
         run: npm run optimize:web
 
       - name: Verify performance patch
         run: npm run test:perf
+
+      - name: Validate Cordillera Austral integration
+        run: npm run test:world
 
       - name: Generate native Android project
         run: npx cap add android
