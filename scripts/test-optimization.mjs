@@ -10,6 +10,8 @@ const checks = [
   ["sombras optimizadas", "new BABYLON.ShadowGenerator(512,sun)"],
   ["postprocesado móvil", "pp.samples=mob?1:2"],
   ["diagnóstico FPS", "window.snowPerf=()"],
+  ["picking de movimiento desactivado", "scene.skipPointerMovePicking=true"],
+  ["renderizado inactivo suspendido", "gameState!=="],
 ];
 const missing = checks.filter(([, needle]) => !html.includes(needle));
 if (missing.length) {
