@@ -92,21 +92,16 @@ def fern(x,y,z,scale):
   start=Vector((x,y+.55*scale,z)); end=Vector((x+cos(ang)*1.5*scale,y+1.15*scale,z+sin(ang)*1.5*scale))
   mid=(start+end)/2+Vector((0,.35*scale,0))
   tube("Fronda helecho", [tuple(start),tuple(mid),tuple(end)],.075*scale,fernlight)
-  for j in range(1,5):
-   u=j/5; c=start.lerp(end,u)
-   for sideSign in (-1,1):
-    tip=c+Vector((cos(ang+sideSign*.9)*.42*scale,-.12*scale,sin(ang+sideSign*.9)*.42*scale))
-    tube("Foliolo", [tuple(c),tuple(tip)],.055*scale,fernmat)
 def cycad(x,y,z,scale):
  bpy.ops.mesh.primitive_cylinder_add(vertices=9,radius=.38*scale,depth=1.2*scale,location=(x,y+.6*scale,z)); bpy.context.object.data.materials.append(bark)
  for k in range(9):
   a=2*pi*k/9; start=Vector((x,y+1.1*scale,z)); end=Vector((x+cos(a)*1.6*scale,y+.72*scale,z+sin(a)*1.6*scale))
   tube("Hoja de cícada",[tuple(start),tuple((start+end)/2+Vector((0,.22*scale,0)),),tuple(end)],.09*scale,cycadmat)
 random.seed(20261226)
-for i in range(155):
+for i in range(125):
  ix=random.randrange(n); p=P[ix]; tan=(P[min(ix+1,n-1)]-P[max(ix-1,0)]).normalized(); side=Vector((tan.z,0,-tan.x)).normalized()
  q=p+side*random.choice((-1,1))*random.uniform(20,54); tree(q.x,q.y-2,q.z,random.uniform(.65,1.25))
-for i in range(95):
+for i in range(42):
  ix=random.randrange(n); p=P[ix]; tan=(P[min(ix+1,n-1)]-P[max(ix-1,0)]).normalized(); side=Vector((tan.z,0,-tan.x)).normalized()
  q=p+side*random.choice((-1,1))*random.uniform(17,32); fern(q.x,q.y-1,q.z,random.uniform(.65,1.2))
 for i in range(48):
