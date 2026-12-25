@@ -2,12 +2,14 @@
   "name": "snowboard-dinos-android",
   "version": "1.0.0",
   "private": true,
-  "description": "Contenedor Android para Snowboard Dinos con optimización de rendimiento móvil.",
+  "description": "Contenedor Android para Snowboard Dinos con mundo Cordillera Austral integrado desde Blender.",
   "engines": { "node": ">=24.0.0" },
   "scripts": {
     "prepare:web": "node scripts/prepare-web.mjs",
+    "integrate:world": "node scripts/integrate-blender-world.mjs",
     "optimize:web": "node scripts/optimize-runtime.mjs",
     "test:perf": "node scripts/test-optimization.mjs",
+    "test:world": "node scripts/test-world-integration.mjs",
     "android:sync": "npx cap sync android"
   },
   "dependencies": {
