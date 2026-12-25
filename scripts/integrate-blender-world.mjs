@@ -33,8 +33,8 @@ replaceExactly(
   "function makeTrack(){if(trackRoot)trackRoot.dispose();trackRoot=new BABYLON.TransformNode('trackRoot',scene);trackData=TRACKS[trackIndex];const t=trackData;scene.clearColor=",
   `async function makeTrack(){if(trackRoot)trackRoot.dispose();trackRoot=new BABYLON.TransformNode('trackRoot',scene);trackData=TRACKS[trackIndex];const t=trackData;
 if(t.downhill){
-  const jurassic=worldId==="mundo_02_valle_jurasico";scene.clearColor=jurassic?new BABYLON.Color4(.42,.66,.61,1):new BABYLON.Color4(.48,.68,.84,1);scene.fogMode=BABYLON.Scene.FOGMODE_EXP2;scene.fogColor=jurassic?new BABYLON.Color3(.42,.66,.61):new BABYLON.Color3(.48,.68,.84);scene.fogDensity=.00065;
   const worldId=t.worldId||"mundo_01_cordillera";
+  const jurassic=worldId==="mundo_02_valle_jurasico";scene.clearColor=jurassic?new BABYLON.Color4(.42,.66,.61,1):new BABYLON.Color4(.48,.68,.84,1);scene.fogMode=BABYLON.Scene.FOGMODE_EXP2;scene.fogColor=jurassic?new BABYLON.Color3(.42,.66,.61):new BABYLON.Color3(.48,.68,.84);scene.fogDensity=.00065;
   const response=await fetch("./assets/tracks/"+worldId+".json");
   if(!response.ok)throw new Error("No se pudo cargar la ruta "+worldId+": "+response.status);
   const route=await response.json();
