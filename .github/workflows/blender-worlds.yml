@@ -1,7 +1,7 @@
 name: Blender — reconstrucción de mundos
 on:
   push:
-    branches: [blender-world-01-reconstruction, main]
+    branches: [blender-world-01-reconstruction, blender-world-02-valle-jurasico, main]
     paths: ['art/blender/**', '.github/workflows/blender-worlds.yml']
   workflow_dispatch:
 permissions:
@@ -25,27 +25,40 @@ jobs:
         run: |
           mkdir -p assets/models/raw assets/models/preview assets/tracks
           blender -b --python-exit-code 1 -P art/blender/mundo_01_cordillera.py
+          blender -b --python-exit-code 1 -P art/blender/mundo_02_valle_jurasico.py
       - name: Validar GLB, preview y recorrido
         run: |
-          test -s assets/models/raw/mundo_01_cordillera.glb
-          test -s assets/models/preview/mundo_01_cordillera.png
-          test -s assets/tracks/mundo_01_cordillera.json
-          python3 -c "import json; d=json.load(open('assets/tracks/mundo_01_cordillera.json')); assert not d['closed'] and len(d['centerline'])>50 and len(d['jumps'])==3; print('OK',len(d['centerline']),'puntos; 3 saltos; descenso abierto')"
+          python3 - <<'PY'
+          import json, os
+          worlds = [('mundo_01_cordillera',3), ('mundo_02_valle_jurasico',4)]
+          for name, jumps in worlds:
+              glb=f'assets/models/raw/{name}.glb'
+              png=f'assets/models/preview/{name}.png'
+              route=f'assets/tracks/{name}.json'
+              assert os.path.getsize(glb)>100000 and os.path.getsize(png)>10000
+              data=json.load(open(route))
+              assert data['closed'] is False and len(data['centerline'])>=50
+              assert len(data['jumps'])==jumps and len(data['flightGaps'])==jumps
+              print('BLENDER_WORLD_OK',name,len(data['centerline']),'puntos',jumps,'saltos')
+          PY
       - uses: actions/upload-artifact@v4
         with:
-          name: mundo-01-cordillera-blender
+          name: mundos-blender-01-02
           path: |
             assets/models/raw/mundo_01_cordillera.glb
             assets/models/preview/mundo_01_cordillera.png
             assets/tracks/mundo_01_cordillera.json
+            assets/models/raw/mundo_02_valle_jurasico.glb
+            assets/models/preview/mundo_02_valle_jurasico.png
+            assets/tracks/mundo_02_valle_jurasico.json
           if-no-files-found: error
       - name: Guardar entregables en la rama
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add assets/models/raw/mundo_01_cordillera.glb assets/models/preview/mundo_01_cordillera.png assets/tracks/mundo_01_cordillera.json
+          git add assets/models/raw/mundo_01_cordillera.glb assets/models/preview/mundo_01_cordillera.png assets/tracks/mundo_01_cordillera.json assets/models/raw/mundo_02_valle_jurasico.glb assets/models/preview/mundo_02_valle_jurasico.png assets/tracks/mundo_02_valle_jurasico.json
           if git diff --cached --quiet; then exit 0; fi
-          git commit -m "Generar mundo 01 Cordillera Austral con Blender"
+          git commit -m "Generar mundos 01 y 02 con Blender"
           git fetch origin "$GITHUB_REF_NAME"
           git rebase "origin/$GITHUB_REF_NAME"
           git push origin "HEAD:$GITHUB_REF_NAME"
