@@ -50,7 +50,7 @@ jobs:
       - name: Copy original HTML into Capacitor web directory
         run: npm run prepare:web
 
-      - name: Integrate Cordillera Austral runtime and Blender assets
+      - name: Integrate Blender downhill worlds and assets
         run: npm run integrate:world
 
       - name: Apply runtime performance optimizations
@@ -59,7 +59,7 @@ jobs:
       - name: Verify performance patch
         run: npm run test:perf
 
-      - name: Validate Cordillera Austral integration
+      - name: Validate both Blender downhill worlds
         run: npm run test:world
 
       - name: Generate native Android project
