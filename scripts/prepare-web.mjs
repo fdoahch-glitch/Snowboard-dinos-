@@ -13,8 +13,10 @@ if (!existsSync(source)) {
   process.exit(1);
 }
 if (!existsSync(join(assetsSource, "models/raw/mundo_01_cordillera.glb")) ||
-    !existsSync(join(assetsSource, "tracks/mundo_01_cordillera.json"))) {
-  console.error("Faltan el GLB o el JSON de Cordillera Austral.");
+    !existsSync(join(assetsSource, "tracks/mundo_01_cordillera.json")) ||
+    !existsSync(join(assetsSource, "models/raw/mundo_02_valle_jurasico.glb")) ||
+    !existsSync(join(assetsSource, "tracks/mundo_02_valle_jurasico.json"))) {
+  console.error("Faltan los modelos GLB o los JSON de Cordillera Austral y Valle Jurásico.");
   process.exit(1);
 }
 
