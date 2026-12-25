@@ -33,22 +33,23 @@ replaceExactly(
   "function makeTrack(){if(trackRoot)trackRoot.dispose();trackRoot=new BABYLON.TransformNode('trackRoot',scene);trackData=TRACKS[trackIndex];const t=trackData;scene.clearColor=",
   `async function makeTrack(){if(trackRoot)trackRoot.dispose();trackRoot=new BABYLON.TransformNode('trackRoot',scene);trackData=TRACKS[trackIndex];const t=trackData;
 if(t.downhill){
-  scene.clearColor=new BABYLON.Color4(.48,.68,.84,1);scene.fogMode=BABYLON.Scene.FOGMODE_EXP2;scene.fogColor=new BABYLON.Color3(.48,.68,.84);scene.fogDensity=.00065;
-  const response=await fetch("./assets/tracks/mundo_01_cordillera.json");
-  if(!response.ok)throw new Error("No se pudo cargar la ruta Cordillera Austral: "+response.status);
+  const jurassic=worldId==="mundo_02_valle_jurasico";scene.clearColor=jurassic?new BABYLON.Color4(.42,.66,.61,1):new BABYLON.Color4(.48,.68,.84,1);scene.fogMode=BABYLON.Scene.FOGMODE_EXP2;scene.fogColor=jurassic?new BABYLON.Color3(.42,.66,.61):new BABYLON.Color3(.48,.68,.84);scene.fogDensity=.00065;
+  const worldId=t.worldId||"mundo_01_cordillera";
+  const response=await fetch("./assets/tracks/"+worldId+".json");
+  if(!response.ok)throw new Error("No se pudo cargar la ruta "+worldId+": "+response.status);
   const route=await response.json();
-  if(route.closed!==false||!Array.isArray(route.centerline)||route.centerline.length<50||!Array.isArray(route.flightGaps)||route.flightGaps.length!==3)throw new Error("El JSON de Cordillera Austral no cumple el contrato de pista abierta y tres saltos.");
+  if(route.closed!==false||!Array.isArray(route.centerline)||route.centerline.length<50||!Array.isArray(route.flightGaps)||route.flightGaps.length!==t.jumpCount)throw new Error("El JSON "+worldId+" no cumple el contrato de pista abierta y número esperado de saltos.");
   t._route=route.centerline.map(p=>new BABYLON.Vector3(p.x,p.y,p.z));t._routeCum=[0];
   for(let i=1;i<t._route.length;i++)t._routeCum.push(t._routeCum[i-1]+BABYLON.Vector3.Distance(t._route[i-1],t._route[i]));
   const routeLength=t._routeCum[t._routeCum.length-1];if(!(routeLength>100))throw new Error("Longitud de recorrido inválida: "+routeLength);
   t._routeScale=3.2;t.length=routeLength*t._routeScale;const routeDistanceAt=f=>{const q=clamp(f,0,1)*(t._route.length-1),i=Math.min(t._route.length-2,Math.floor(q)),u=q-i;return (t._routeCum[i]+(t._routeCum[i+1]-t._routeCum[i])*u )*t._routeScale;};t._gapRanges=route.flightGaps.map(g=>({start:routeDistanceAt(g.start),end:routeDistanceAt(g.end)}));
-  const imported=await BABYLON.SceneLoader.ImportMeshAsync("", "./assets/models/raw/", "mundo_01_cordillera.glb", scene);
+  const imported=await BABYLON.SceneLoader.ImportMeshAsync("", "./assets/models/raw/", worldId+".glb", scene);
   for(const mesh of imported.meshes){if(!mesh.parent)mesh.parent=trackRoot;mesh.isPickable=false;mesh.checkCollisions=false;mesh.receiveShadows=true;}
   pickups=[];obstacles=[];
   for(let s=90,k=0;s<t.length-70;s+=105,k++){
-    const x=Math.sin(k*1.7)*4,p=point(s,x,1.8),coin=BABYLON.MeshBuilder.CreateTorus("cordilleraCoin",{diameter:1.45,thickness:.22,tessellation:12},scene);
-    coin.position.copyFrom(p);coin.material=basic("cordilleraCoinGold",0xffc928);coin.parent=trackRoot;pickups.push({mesh:coin,s,x,type:"coin",active:true,value:10});
-    if(k%2===1){const bx=-Math.sign(x||1)*5,bp=point(s+22,bx,1.6),box=BABYLON.MeshBuilder.CreateBox("cordilleraItemBox",{size:1.9},scene);box.position.copyFrom(bp);box.material=boxMat();box.parent=trackRoot;pickups.push({mesh:box,s:s+22,x:bx,type:"itemBox",active:true});}
+    const x=Math.sin(k*1.7)*4,p=point(s,x,1.8),coin=BABYLON.MeshBuilder.CreateTorus("downhillCoin",{diameter:1.45,thickness:.22,tessellation:12},scene);
+    coin.position.copyFrom(p);coin.material=basic("downhillCoinGold",0xffc928);coin.parent=trackRoot;pickups.push({mesh:coin,s,x,type:"coin",active:true,value:10});
+    if(k%2===1){const bx=-Math.sign(x||1)*5,bp=point(s+22,bx,1.6),box=BABYLON.MeshBuilder.CreateBox("downhillItemBox",{size:1.9},scene);box.position.copyFrom(bp);box.material=boxMat();box.parent=trackRoot;pickups.push({mesh:box,s:s+22,x:bx,type:"itemBox",active:true});}
   }
   return;
 }
@@ -62,7 +63,7 @@ replaceExactly(
 
 replaceExactly(
   "TRACKS.forEach((t,i)=>{t.name=PRE[i][0];t.desc=PRE[i][1];t.sky=SKYP[i]});",
-  "PRE[10]=[\"Cordillera Austral\",\"Descenso abierto de montaña con curvas peraltadas, túnel de hielo, laguna glaciar y tres saltos reales. Mantén y suelta el salto antes de cada corte.\"];TRACKS.forEach((t,i)=>{t.name=PRE[i][0];t.desc=PRE[i][1];t.sky=SKYP[i]});TRACKS[10].downhill=true;TRACKS[10].length=1800;TRACKS[10].theme='ice';"
+  PRE[10]=["Cordillera Austral","Descenso abierto de montaña con curvas peraltadas, túnel de hielo, laguna glaciar y tres saltos reales."];PRE[0]=["Valle Jurásico","Descenso prehistórico abierto con curvas cerradas, peraltes, cuatro saltos, helechos gigantes, cícadas, braquiosaurios y volcán."];TRACKS.forEach((t,i)=>{t.name=PRE[i][0];t.desc=PRE[i][1];t.sky=SKYP[i]});TRACKS[10].downhill=true;TRACKS[10].worldId="mundo_01_cordillera";TRACKS[10].jumpCount=3;TRACKS[10].length=1800;TRACKS[10].theme="ice";TRACKS[0].downhill=true;TRACKS[0].worldId="mundo_02_valle_jurasico";TRACKS[0].jumpCount=4;TRACKS[0].length=2200;TRACKS[0].theme="forest";"
 );
 
 replaceExactly(
@@ -92,4 +93,4 @@ replaceExactly(
 
 
 writeFileSync(file, html, "utf8");
-console.log("Cordillera Austral integrada en la copia de juego: ruta abierta, GLB, tres gaps y física de caída/salto.");
+console.log("Mundos Blender integrados en la copia de juego: rutas abiertas, GLB y física de salto/caída.");
