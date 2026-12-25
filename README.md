@@ -1,35 +1,23 @@
 # Snowboard Dinos — Android
 
-El HTML original del juego se conserva en la raíz del repositorio y no se modifica durante la preparación Android.
+El HTML original permanece intacto en la raíz del repositorio. La compilación crea una copia en `www/index.html` y aplica optimizaciones de rendimiento solo a esa copia empaquetada.
 
-## Estructura
+## Optimizaciones móviles
 
-```
-.
-├── Snowboard_Kids_2_Babylon_WebGL2_OFFLINE (2)(1).html  # fuente original
-├── package.json
-├── capacitor.config.json
-├── scripts/
-│   └── prepare-web.mjs                                  # prepara la copia web
-├── www/
-│   └── index.html                                       # generado desde el original
-└── .github/
-    └── workflows/
-        └── android-apk.yml                              # compila APK en GitHub Actions
-```
+- Presupuesto de píxeles y resolución adaptativa para evitar renderizar a una resolución excesiva en pantallas de alta densidad.
+- Menos partículas de nieve y menor tasa de emisión en Android.
+- Mapa de sombras de menor coste y filtrado más ligero.
+- Menos muestras de antialiasing y postprocesos costosos en móviles.
+- Eliminación de una asignación temporal por fotograma en el seguimiento de la nieve.
+- Diagnóstico accesible desde la consola mediante `window.snowPerf()` (FPS, tiempo estimado de fotograma, escala, mallas, mallas activas, partículas y WebGL).
 
-## Cómo se empaqueta
+## Compilación y pruebas
 
-1. Se copia el HTML original, sin dividirlo ni editarlo, a `www/index.html`.
-2. Capacitor genera el proyecto nativo Android.
-3. Capacitor sincroniza la web dentro de los assets de Android.
-4. Gradle compila una APK de depuración.
-5. GitHub Actions publica la APK como artefacto descargable.
+1. `npm run prepare:web` copia el HTML original sin modificar.
+2. `npm run optimize:web` aplica las transformaciones con comprobación estricta de coincidencias.
+3. `npm run test:perf` verifica que todas las optimizaciones estén presentes.
+4. Capacitor sincroniza los assets y Gradle genera la APK.
 
-Dentro del proyecto Android generado, la parte web queda empaquetada en la estructura de assets de Capacitor (por ejemplo, `android/app/src/main/assets/public/index.html`). El proyecto Android y la APK son resultados generados en el entorno de compilación; no se guardan como archivos fuente en este repositorio.
+GitHub Actions ejecuta estas comprobaciones en cada PR y al publicar cambios en `main`. La APK debug queda disponible como artefacto `snowboard-dinos-debug-apk`.
 
-## Compilación
-
-En GitHub Actions se ejecuta automáticamente al actualizar el HTML original o la configuración Android. También se puede iniciar manualmente desde la pestaña **Actions** con **Android APK** → **Run workflow**.
-
-La APK de depuración se entrega como artefacto `snowboard-dinos-debug-apk`.
+Las métricas de Actions no sustituyen una prueba en el teléfono real; el diagnóstico `window.snowPerf()` permite comprobar el rendimiento durante la partida en Android.
