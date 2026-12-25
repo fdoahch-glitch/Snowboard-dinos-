@@ -2,7 +2,7 @@ name: Blender — reconstrucción de mundos
 on:
   push:
     branches: [blender-world-01-reconstruction, blender-world-02-valle-jurasico]
-    paths: ['art/blender/**', '.github/workflows/blender-worlds.yml']
+    paths: ['art/blender/**', 'art/jurasico-*.css', 'art/jurasico-*.js', 'scripts/apply-jurasico-upgrades.mjs', '.github/workflows/blender-worlds.yml']
   workflow_dispatch:
 permissions:
   contents: write
@@ -17,6 +17,10 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+      - name: Aplicar mejoras del HTML de referencia
+        run: |
+          node --check scripts/apply-jurasico-upgrades.mjs
+          node scripts/apply-jurasico-upgrades.mjs
       - name: Instalar Blender
         run: |
           sudo apt-get update -y
@@ -56,7 +60,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add assets/models/raw/mundo_01_cordillera.glb assets/models/preview/mundo_01_cordillera.png assets/tracks/mundo_01_cordillera.json assets/models/raw/mundo_02_valle_jurasico.glb assets/models/preview/mundo_02_valle_jurasico.png assets/tracks/mundo_02_valle_jurasico.json
+          git add "Snowboard_Kids_2_Babylon_WebGL2_OFFLINE (2)(1).html" assets/models/raw/mundo_01_cordillera.glb assets/models/preview/mundo_01_cordillera.png assets/tracks/mundo_01_cordillera.json assets/models/raw/mundo_02_valle_jurasico.glb assets/models/preview/mundo_02_valle_jurasico.png assets/tracks/mundo_02_valle_jurasico.json
           if git diff --cached --quiet; then exit 0; fi
           git commit -m "Generar mundos 01 y 02 con Blender"
           git fetch origin "$GITHUB_REF_NAME"
