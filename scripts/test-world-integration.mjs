@@ -46,4 +46,4 @@ const end = html.indexOf("</script>", start);
 assert.ok(end > start, "No se encontró el cierre del script principal.");
 new vm.Script(html.slice(start, end), { filename: "www/index.html:inline-game" });
 
-console.log(`WORLD_INTEGRATION_OK: ${route.centerline.length} puntos, 3 huecos, GLB ${statSync(glbPath).size} bytes, JavaScript válido.`);
+console.log("WORLD_INTEGRATION_OK: 2 mundos abiertos, 7 saltos, GLB y JavaScript válidos.");
