@@ -11,6 +11,16 @@ function replaceExactly(oldText, newText, label) {
 }
 
 replaceExactly(
+  "scene=new BABYLON.Scene(engine);scene.collisionsEnabled=true;",
+  "scene=new BABYLON.Scene(engine);scene.skipPointerMovePicking=true;scene.collisionsEnabled=true;",
+  "selección por movimiento del puntero"
+);
+replaceExactly(
+  "if(scene){if(gameState==='race'&&playerCount>1)",
+  "if(scene&&gameState!=='menu'&&gameState!=='results'){if(gameState==='race'&&playerCount>1)",
+  "renderizado solo durante la partida"
+);
+replaceExactly(
   "new BABYLON.Engine(canvas,true,{preserveDrawingBuffer:false,stencil:true,disableWebGL2Support:false,adaptToDeviceRatio:true})",
   "new BABYLON.Engine(canvas,true,{preserveDrawingBuffer:false,stencil:true,disableWebGL2Support:false},false)",
   "escala de dispositivo"
