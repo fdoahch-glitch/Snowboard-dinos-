@@ -3,15 +3,18 @@
   "version": "1.0.0",
   "private": true,
   "description": "Contenedor Android para el juego Snowboard Dinos original.",
+  "engines": {
+    "node": ">=24.0.0"
+  },
   "scripts": {
     "prepare:web": "node scripts/prepare-web.mjs",
     "android:sync": "npx cap sync android"
   },
   "dependencies": {
-    "@capacitor/android": "latest",
-    "@capacitor/core": "latest"
+    "@capacitor/android": "9.2.1",
+    "@capacitor/core": "9.2.1"
   },
   "devDependencies": {
-    "@capacitor/cli": "latest"
+    "@capacitor/cli": "9.2.1"
   }
 }
