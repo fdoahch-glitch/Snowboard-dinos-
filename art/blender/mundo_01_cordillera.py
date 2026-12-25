@@ -67,8 +67,9 @@ random.seed(20261225)
 for i in range(150):
  ix=random.randrange(n); p=P[ix]; t=(P[min(ix+1,n-1)]-P[max(ix-1,0)]).normalized(); side=Vector((t.z,0,-t.x)).normalized(); q=p+side*random.choice((-1,1))*random.uniform(13,36); tree(q.x,q.y-1,q.z,random.uniform(.7,1.4))
 for i in range(45):
- p=P[random.randrange(n)]; t=Vector((random.uniform(15,35),random.uniform(1,6),random.uniform(-4,4)))
- bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=2,radius=1,location=p+t); o=bpy.context.object; o.name="Roca cordillerana"; o.scale=(random.uniform(2,5),random.uniform(2,6),random.uniform(2,5)); o.data.materials.append(rock)
+ ix=random.randrange(n); p=P[ix]; tangent=(P[min(ix+1,n-1)]-P[max(ix-1,0)]).normalized(); side=Vector((tangent.z,0,-tangent.x)).normalized()
+ q=p+side*random.choice((-1,1))*random.uniform(19,38)+Vector((0,random.uniform(1,4),0))
+ bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=2,radius=1,location=q); o=bpy.context.object; o.name="Roca cordillerana"; o.scale=(random.uniform(1.4,3.0),random.uniform(1.8,3.6),random.uniform(1.4,3.0)); o.data.materials.append(rock)
 # Túnel de hielo en el sector final
 ix=int(n*.64); p=P[ix]; tangent=(P[ix+2]-P[ix-2]).normalized(); side=Vector((tangent.z,0,-tangent.x)).normalized()
 for k in range(15):
@@ -78,8 +79,8 @@ bpy.ops.mesh.primitive_cylinder_add(vertices=48,radius=13,depth=.25,location=(38
 # Iluminación y cámara de preview
 w=bpy.context.scene.world or bpy.data.worlds.new("Cielo polar"); bpy.context.scene.world=w; w.use_nodes=True; w.node_tree.nodes["Background"].inputs[0].default_value=(.24,.39,.58,1); w.node_tree.nodes["Background"].inputs[1].default_value=.6
 bpy.ops.object.light_add(type="AREA",location=(20,65,25)); l=bpy.context.object; l.data.energy=5200; l.data.shape="DISK"; l.data.size=55
-bpy.ops.object.camera_add(location=(92,34,-58)); cam=bpy.context.object; cam.rotation_euler=(Vector((0,-2,-154))-cam.location).to_track_quat("-Z","Y").to_euler(); cam.data.lens=48
-scn=bpy.context.scene; scn.camera=cam; scn.render.engine="CYCLES"; scn.cycles.samples=20; scn.render.resolution_x=960; scn.render.resolution_y=640; scn.render.resolution_percentage=67; scn.render.image_settings.file_format="PNG"; scn.render.filepath="assets/models/preview/mundo_01_cordillera.png"; scn.view_settings.view_transform="Standard"; scn.view_settings.look="Medium High Contrast"
+bpy.ops.object.camera_add(location=(0,300,-110)); cam=bpy.context.object; cam.rotation_euler=(pi/2,0,0); cam.data.type="ORTHO"; cam.data.ortho_scale=420
+scn=bpy.context.scene; scn.camera=cam; scn.render.engine="CYCLES"; scn.cycles.samples=24; scn.render.resolution_x=720; scn.render.resolution_y=1080; scn.render.resolution_percentage=80; scn.render.image_settings.file_format="PNG"; scn.render.filepath="assets/models/preview/mundo_01_cordillera.png"; scn.view_settings.view_transform="Standard"; scn.view_settings.look="Medium High Contrast"; scn.render.image_settings.color_mode="RGBA"
 bpy.ops.render.render(write_still=True)
 bpy.ops.object.select_all(action="DESELECT")
 for o in scn.objects:
