@@ -1,0 +1,27 @@
+:root{--night:#10233f;--ice:#e8f6ff;--amber:#ffb02e;--lava:#ff5a36;--fern:#2fbf8f}
+body,button{font-family:system-ui,sans-serif}
+.logo,.start-title,h3,.action,.touch,#raceMessage,#count,#hudPlace,#hudSpeed,.start-brand{font-family:system-ui,sans-serif;font-weight:800;font-style:normal;letter-spacing:.5px}
+h3{font-size:24px;color:var(--amber);margin:22px 0 8px}
+.panel:not(.start-panel){background:var(--night);border:3px solid #8fd6ff;border-radius:28px 28px 14px 14px;box-shadow:0 10px 0 #061329,0 24px 60px #000a}
+.logo{color:var(--ice);text-shadow:0 4px 0 #2577b8;line-height:1.05}
+.card{background:#1b365c;border:0;border-bottom:4px solid #0a1a31;border-radius:14px}
+.card strong{font-size:16px;color:#fff}.card small{color:#b9d9f2}
+.selected{outline:3px solid var(--amber)}
+.action,.action.alt,.action.dark,#panel .start-cta .action{min-height:50px;font-size:19px;border:2px solid #10233f;border-radius:18px 12px 18px 12px;background:var(--amber);color:#3a1d00;box-shadow:inset 0 3px 0 #fff7,0 6px 0 #9c5206;text-shadow:none;transition:transform .08s,box-shadow .08s}
+.action.alt,#panel .start-cta .action.alt{background:#72d5ff;color:#082a47;box-shadow:inset 0 3px 0 #fff8,0 6px 0 #1b6b9e}
+.action.dark,#panel .start-cta .action.dark{background:#2b4a74;color:#fff;box-shadow:inset 0 2px 0 #fff3,0 6px 0 #0a1a31}
+#panel .start-cta .action:first-child{background:var(--lava);color:#fff;box-shadow:inset 0 3px 0 #fff5,0 6px 0 #8f2410}
+#panel .start-cta{display:flex;flex-wrap:wrap;gap:14px}
+.action:active,#panel .start-cta .action:active{transform:translateY(5px);box-shadow:0 1px 0 #061329}
+button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.row{margin-top:14px;gap:14px}
+.start-mode,.start-tool{border:2px solid #8fd6ff66;border-bottom:5px solid #061329;border-radius:16px;font-weight:800}
+#hud .pill{background:#10233fe6;border:0;border-bottom:4px solid #061329;border-radius:12px;backdrop-filter:none;text-shadow:none}
+#hud #hudPlace{background:var(--amber);color:#3a1d00;border-color:#9c5206;font-size:26px}
+#hud #hudSpeed{font-size:22px;color:#72d5ff}
+#hud .touch{background:#10233fd9;border:3px solid #fff;box-shadow:0 6px 0 #061329;font-size:19px}
+#hud #jump{background:var(--lava)}#hud #item{background:#1d8f6b}#hud #shot{background:#2577b8}
+#hud .touch:active{transform:translateY(4px);box-shadow:0 2px 0 #061329;background:var(--amber)}
+#raceMessage,#count{-webkit-text-stroke:6px #10233f;paint-order:stroke fill;text-shadow:0 6px 0 #061329}
+@media(max-width:600px){#hud .pill{font-size:12px;padding:5px 8px}#hud #hudPlace{font-size:19px}}
+@media(prefers-reduced-motion:reduce){.action{transition:none}}
