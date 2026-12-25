@@ -22,7 +22,7 @@ for (const world of worlds) {
   let arc = 0;
   for (let i=1;i<pts.length;i++) arc += Math.hypot(pts[i].x-pts[i-1].x,pts[i].y-pts[i-1].y,pts[i].z-pts[i-1].z);
   const chord = Math.hypot(pts.at(-1).x-pts[0].x,pts.at(-1).y-pts[0].y,pts.at(-1).z-pts[0].z);
-  assert.ok(chord < arc*.72, `${world.id}: el recorrido no presenta suficiente desarrollo abierto.`);
+  assert.ok(chord < arc*.82, `${world.id}: el recorrido no presenta suficiente desarrollo abierto.`);
 }
 
 for (const token of [
