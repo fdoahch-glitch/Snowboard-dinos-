@@ -1,6 +1,6 @@
 # Snowboard Dinos — Android
 
-El HTML original permanece intacto en la raíz del repositorio. La compilación crea una copia en `www/index.html`, integra Cordillera Austral en esa copia y empaqueta los recursos Blender para funcionar offline en Capacitor.
+El HTML original permanece intacto en la raíz del repositorio. La compilación crea una copia en `www/index.html`, integra Cordillera Austral y Valle Jurásico en esa copia y empaqueta los recursos Blender para funcionar offline en Capacitor.
 
 ## Mundo 01 — Cordillera Austral
 
@@ -10,6 +10,14 @@ El HTML original permanece intacto en la raíz del repositorio. La compilación 
 - Si no se alcanza un salto, el jugador cae y reaparece antes del hueco para intentarlo de nuevo.
 - La IA mantiene y libera el salto en las zonas de lanzamiento.
 - La pista sustituye el trazado del nivel 10 (Glaciar Final); los otros niveles y el HTML fuente original se conservan.
+
+## Mundo 02 — Valle Jurásico
+
+- Pista de descenso abierta, no ovalada, construida íntegramente en Blender con curvas encadenadas, peraltes y cambios de altura.
+- Cuatro huecos de salto reales en la malla, con zonas de lanzamiento y aterrizaje.
+- Entorno 3D Blender: helechos, cícadas, araucarias, rocas volcánicas, río glaciar, volcán, fósiles y braquiosaurios.
+- Exportación GLB + línea central JSON; Babylon.js utiliza la línea central para guiar el descenso y el GLB para mostrar toda la geometría.
+- Reemplaza el trazado original del nivel 1 (Valle Jurásico); el HTML fuente original permanece intacto.
 
 ## Compilación y pruebas
 
@@ -21,4 +29,4 @@ El HTML original permanece intacto en la raíz del repositorio. La compilación 
 
 GitHub Actions ejecuta estas comprobaciones en el PR. La APK queda disponible como artefacto `snowboard-dinos-debug-apk`.
 
-Las pruebas automatizadas no sustituyen una prueba en el teléfono real: todavía se debe recorrer Cordillera Austral en Android para verificar visualmente el túnel, los tres saltos, los aterrizajes y la llegada.
+Las pruebas automatizadas no sustituyen una prueba en el teléfono real: hay que recorrer ambos descensos en Android y verificar visualmente sus curvas, saltos, aterrizajes, colisiones y llegada.
