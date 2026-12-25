@@ -23,7 +23,7 @@ verts=[]; faces=[]; across=12
 for i,p in enumerate(P):
  tangent=(P[min(i+1,n-1)]-P[max(i-1,0)]).normalized(); side=Vector((tangent.z,0,-tangent.x)).normalized(); t=i/(n-1)
  for j in range(across+1):
-  u=2*j/across-1; q=p+side*(u*(7.8+1.2*sin(t*8*pi))*.5); q.y+=.10*sin(t*13*pi)*u*3.9; verts.append(tuple(q))
+  u=2*j/across-1; q=p+side*(u*(24+2.0*sin(t*8*pi))*.5); q.y+=.10*sin(t*13*pi)*u*3.9; verts.append(tuple(q))
 flight_ranges=[(.216,.244),(.516,.544),(.776,.804)]
 for i in range(n-1):
  mid=(i+.5)/(n-1)
@@ -42,7 +42,7 @@ def curve(name,coords,bevel,mat):
 for sg in (-1,1):
  edge=[]; segment=0
  for i,p in enumerate(P):
-  t=(P[min(i+1,n-1)]-P[max(i-1,0)]).normalized(); q=p+Vector((t.z,0,-t.x)).normalized()*sg*4.25; q.y+=.3
+  t=(P[min(i+1,n-1)]-P[max(i-1,0)]).normalized(); q=p+Vector((t.z,0,-t.x)).normalized()*sg*12.9; q.y+=.3
   u=i/(n-1)
   if any(lo<=u<=hi for lo,hi in flight_ranges):
    if len(edge)>1: curve("Borde nieve %s tramo %02d"%(sg,segment),edge,.22,powder); segment+=1
@@ -65,15 +65,15 @@ def tree(x,y,z,sc):
   bpy.ops.mesh.primitive_cone_add(vertices=8,radius1=(1.05-k*.2)*sc,radius2=.03*sc,depth=1.5*sc,location=(x,y+(1+k*.58)*sc,z)); bpy.context.object.data.materials.append(pine)
 random.seed(20261225)
 for i in range(150):
- ix=random.randrange(n); p=P[ix]; t=(P[min(ix+1,n-1)]-P[max(ix-1,0)]).normalized(); side=Vector((t.z,0,-t.x)).normalized(); q=p+side*random.choice((-1,1))*random.uniform(13,36); tree(q.x,q.y-1,q.z,random.uniform(.7,1.4))
+ ix=random.randrange(n); p=P[ix]; t=(P[min(ix+1,n-1)]-P[max(ix-1,0)]).normalized(); side=Vector((t.z,0,-t.x)).normalized(); q=p+side*random.choice((-1,1))*random.uniform(17,40); tree(q.x,q.y-1,q.z,random.uniform(.7,1.4))
 for i in range(45):
  ix=random.randrange(n); p=P[ix]; tangent=(P[min(ix+1,n-1)]-P[max(ix-1,0)]).normalized(); side=Vector((tangent.z,0,-tangent.x)).normalized()
- q=p+side*random.choice((-1,1))*random.uniform(19,38)+Vector((0,random.uniform(1,4),0))
+ q=p+side*random.choice((-1,1))*random.uniform(25,44)+Vector((0,random.uniform(1,4),0))
  bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=2,radius=1,location=q); o=bpy.context.object; o.name="Roca cordillerana"; o.scale=(random.uniform(1.4,3.0),random.uniform(1.8,3.6),random.uniform(1.4,3.0)); o.data.materials.append(rock)
 # Túnel de hielo en el sector final
 ix=int(n*.64); p=P[ix]; tangent=(P[ix+2]-P[ix-2]).normalized(); side=Vector((tangent.z,0,-tangent.x)).normalized()
 for k in range(15):
- a=pi*k/14; q=p+side*(5*cos(a))+Vector((0,4.2*sin(a),0)); bpy.ops.mesh.primitive_uv_sphere_add(segments=12,ring_count=8,radius=1,location=q); o=bpy.context.object; o.name="Arco túnel hielo"; o.scale=(.65,.65,1.2); o.data.materials.append(ice)
+ a=pi*k/14; q=p+side*(12.5*cos(a))+Vector((0,4.2*sin(a),0)); bpy.ops.mesh.primitive_uv_sphere_add(segments=12,ring_count=8,radius=1,location=q); o=bpy.context.object; o.name="Arco túnel hielo"; o.scale=(.65,.65,1.2); o.data.materials.append(ice)
 # Laguna lateral
 bpy.ops.mesh.primitive_cylinder_add(vertices=48,radius=13,depth=.25,location=(38,-9,-170)); bpy.context.object.name="Laguna glaciar"; bpy.context.object.data.materials.append(ice)
 # Iluminación y cámara de preview
@@ -88,5 +88,5 @@ for o in scn.objects:
 bpy.context.view_layer.objects.active=road
 bpy.ops.export_scene.gltf(filepath="assets/models/raw/mundo_01_cordillera.glb",export_format="GLB",use_selection=True,export_apply=True)
 route=[{"x":round(p.x,3),"y":round(p.y,3),"z":round(p.z,3)} for i,p in enumerate(P) if i%3==0 or i==n-1]
-json.dump({"id":"mundo_01_cordillera","name":"Cordillera Austral","kind":"downhill","closed":False,"roadWidth":7.8,"centerline":route,"jumps":jumps,"flightGaps":[{"start":round(t-.014,4),"end":round(t+.014,4)} for t in (.23,.53,.79)],"features":["serpentine","banked_turns","three_jumps","ice_tunnel","pine_forest","glacier_lake"]},open("assets/tracks/mundo_01_cordillera.json","w"),ensure_ascii=False,indent=2)
+json.dump({"id":"mundo_01_cordillera","name":"Cordillera Austral","kind":"downhill","closed":False,"roadWidth":24.0,"centerline":route,"jumps":jumps,"flightGaps":[{"start":round(t-.014,4),"end":round(t+.014,4)} for t in (.23,.53,.79)],"features":["serpentine","banked_turns","three_jumps","ice_tunnel","pine_forest","glacier_lake"]},open("assets/tracks/mundo_01_cordillera.json","w"),ensure_ascii=False,indent=2)
 print("MUNDO_01_OK",len(route),"puntos")
