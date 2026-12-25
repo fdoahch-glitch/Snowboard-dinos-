@@ -16,7 +16,7 @@ if(!out.includes(codeMarker)){
   if(!out.includes(anchor)) throw new Error('No se encontró el punto de integración JavaScript');
   out=out.replace(anchor,js+'\n'+anchor);
 }
-for(const token of ['careerMenu','FIEBRE JURÁSICA','CONTRATOS DE HOY','Estrellas por pista','JURASICO_VISUAL_UPGRADES']){
+for(const token of ['careerMenu','FIEBRE JURÁSICA','Contratos de hoy','Estrellas por pista','JURASICO_VISUAL_UPGRADES']){
   if(!out.includes(token)) throw new Error('Falta validación de mejora: '+token);
 }
 fs.writeFileSync(htmlPath,out);
