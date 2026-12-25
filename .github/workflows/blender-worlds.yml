@@ -38,6 +38,7 @@ jobs:
             assets/tracks/mundo_01_cordillera.json
           if-no-files-found: error
       - name: Guardar entregables en la rama
+        continue-on-error: true
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
