@@ -15,7 +15,7 @@ function replaceExactly(oldText, newText, label) {
 replaceExactly(
   "function point(s,x=0,h=0){const t=trackData||TRACKS[trackIndex],L=t.length,id=t.id;",
   `function routePoint(t,s,x=0,h=0){
-  const route=t._route,cum=t._routeCum,last=route.length-1,d=clamp(s,0,t.length)/4;
+  const route=t._route,cum=t._routeCum,last=route.length-1,d=clamp(s,0,t.length)/(t._routeScale||3.2);
   let lo=0,hi=last;
   while(lo+1<hi){const mid=(lo+hi)>>1;if(cum[mid]<=d)lo=mid;else hi=mid;}
   const i=Math.min(last-1,lo),span=Math.max(1e-6,cum[i+1]-cum[i]),u=clamp((d-cum[i])/span,0,1);
@@ -41,7 +41,7 @@ if(t.downhill){
   t._route=route.centerline.map(p=>new BABYLON.Vector3(p.x,p.y,p.z));t._routeCum=[0];
   for(let i=1;i<t._route.length;i++)t._routeCum.push(t._routeCum[i-1]+BABYLON.Vector3.Distance(t._route[i-1],t._route[i]));
   const routeLength=t._routeCum[t._routeCum.length-1];if(!(routeLength>100))throw new Error("Longitud de recorrido inválida: "+routeLength);
-  t.length=routeLength*4;const routeDistanceAt=f=>{const q=clamp(f,0,1)*(t._route.length-1),i=Math.min(t._route.length-2,Math.floor(q)),u=q-i;return (t._routeCum[i]+(t._routeCum[i+1]-t._routeCum[i])*u)*4;};t._gapRanges=route.flightGaps.map(g=>({start:routeDistanceAt(g.start),end:routeDistanceAt(g.end)}));
+  t._routeScale=3.2;t.length=routeLength*t._routeScale;const routeDistanceAt=f=>{const q=clamp(f,0,1)*(t._route.length-1),i=Math.min(t._route.length-2,Math.floor(q)),u=q-i;return (t._routeCum[i]+(t._routeCum[i+1]-t._routeCum[i])*u )*t._routeScale;};t._gapRanges=route.flightGaps.map(g=>({start:routeDistanceAt(g.start),end:routeDistanceAt(g.end)}));
   const imported=await BABYLON.SceneLoader.ImportMeshAsync("", "./assets/models/raw/", "mundo_01_cordillera.glb", scene);
   for(const mesh of imported.meshes){if(!mesh.parent)mesh.parent=trackRoot;mesh.isPickable=false;mesh.checkCollisions=false;mesh.receiveShadows=true;}
   pickups=[];obstacles=[];
