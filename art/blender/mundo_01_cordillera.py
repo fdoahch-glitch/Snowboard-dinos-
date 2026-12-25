@@ -40,15 +40,22 @@ def curve(name,coords,bevel,mat):
  for pt,co in zip(sp.points,coords):pt.co=(*co,1)
  o=bpy.data.objects.new(name,c); bpy.context.collection.objects.link(o); o.data.materials.append(mat)
 for sg in (-1,1):
- edge=[]
+ edge=[]; segment=0
  for i,p in enumerate(P):
-  t=(P[min(i+1,n-1)]-P[max(i-1,0)]).normalized(); q=p+Vector((t.z,0,-t.x)).normalized()*sg*4.25; q.y+=.3; edge.append(tuple(q))
- curve("Borde elevado de nieve",edge,.22,powder)
+  t=(P[min(i+1,n-1)]-P[max(i-1,0)]).normalized(); q=p+Vector((t.z,0,-t.x)).normalized()*sg*4.25; q.y+=.3
+  u=i/(n-1)
+  if any(lo<=u<=hi for lo,hi in flight_ranges):
+   if len(edge)>1: curve("Borde nieve %s tramo %02d"%(sg,segment),edge,.22,powder); segment+=1
+   edge=[]
+  else: edge.append(tuple(q))
+ if len(edge)>1: curve("Borde nieve %s tramo %02d"%(sg,segment),edge,.22,powder)
 # Tres rampas y señales de salto visibles
 jumps=[]
 for k,t in enumerate((.23,.53,.79),1):
  i=int(t*(n-1)); p=P[i]
- jumps.append({"at":t,"gapStart":round(t-.014,4),"gapEnd":round(t+.014,4),"launch":True,"flightDistance":round((.028*304),2),"arcHeight":4.0})
+ lo=max(0,int((t-.014)*(n-1))); hi=min(n-1,int((t+.014)*(n-1)))
+ flight_distance=sum((P[k+1]-P[k]).length for k in range(lo,hi))
+ jumps.append({"at":t,"gapStart":round(t-.014,4),"gapEnd":round(t+.014,4),"launch":True,"flightDistance":round(flight_distance,2),"arcHeight":4.0})
  bpy.ops.mesh.primitive_cube_add(size=1,location=(p.x,p.y+1.6,p.z)); o=bpy.context.object; o.name="Señal SALTO "+str(k); o.dimensions=(5.5,.22,1); o.data.materials.append(orange)
  bpy.ops.object.transform_apply(location=False,rotation=False,scale=True)
 # Pinos y rocas en laderas, fuera de la calzada
@@ -71,7 +78,7 @@ bpy.ops.mesh.primitive_cylinder_add(vertices=48,radius=13,depth=.25,location=(38
 # Iluminación y cámara de preview
 w=bpy.context.scene.world or bpy.data.worlds.new("Cielo polar"); bpy.context.scene.world=w; w.use_nodes=True; w.node_tree.nodes["Background"].inputs[0].default_value=(.24,.39,.58,1); w.node_tree.nodes["Background"].inputs[1].default_value=.6
 bpy.ops.object.light_add(type="AREA",location=(20,65,25)); l=bpy.context.object; l.data.energy=5200; l.data.shape="DISK"; l.data.size=55
-bpy.ops.object.camera_add(location=(65,58,95)); cam=bpy.context.object; cam.rotation_euler=(Vector((0,0,-105))-cam.location).to_track_quat("-Z","Y").to_euler(); cam.data.lens=42
+bpy.ops.object.camera_add(location=(92,34,-58)); cam=bpy.context.object; cam.rotation_euler=(Vector((0,-2,-154))-cam.location).to_track_quat("-Z","Y").to_euler(); cam.data.lens=48
 scn=bpy.context.scene; scn.camera=cam; scn.render.engine="CYCLES"; scn.cycles.samples=20; scn.render.resolution_x=960; scn.render.resolution_y=640; scn.render.resolution_percentage=67; scn.render.image_settings.file_format="PNG"; scn.render.filepath="assets/models/preview/mundo_01_cordillera.png"; scn.view_settings.view_transform="Standard"; scn.view_settings.look="Medium High Contrast"
 bpy.ops.render.render(write_still=True)
 bpy.ops.object.select_all(action="DESELECT")
