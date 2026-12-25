@@ -8,7 +8,7 @@ permissions:
   contents: write
 concurrency:
   group: blender-worlds-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: true
 jobs:
   build-world:
     runs-on: ubuntu-latest
