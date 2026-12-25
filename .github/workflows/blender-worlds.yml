@@ -43,9 +43,9 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git fetch origin "$GITHUB_REF_NAME"
-          git rebase "origin/$GITHUB_REF_NAME"
           git add assets/models/raw/mundo_01_cordillera.glb assets/models/preview/mundo_01_cordillera.png assets/tracks/mundo_01_cordillera.json
           if git diff --cached --quiet; then exit 0; fi
           git commit -m "Generar mundo 01 Cordillera Austral con Blender"
+          git fetch origin "$GITHUB_REF_NAME"
+          git rebase "origin/$GITHUB_REF_NAME"
           git push origin "HEAD:$GITHUB_REF_NAME"
