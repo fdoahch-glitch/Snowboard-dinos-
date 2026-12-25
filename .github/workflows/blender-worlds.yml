@@ -18,7 +18,7 @@ jobs:
       - name: Instalar Blender
         run: |
           sudo apt-get update -y
-          sudo apt-get install -y blender
+          sudo apt-get install -y blender python3-numpy
       - name: Modelar y renderizar en Blender
         run: |
           mkdir -p assets/models/raw assets/models/preview assets/tracks
