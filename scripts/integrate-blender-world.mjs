@@ -90,10 +90,6 @@ replaceExactly(
   ":trackData.downhill?'DESCENSO':'VUELTA '+Math.min(raceLaps,p.lap+1)+'/'+raceLaps;"
 );
 
-replaceExactly(
-  "function startRace(){",
-  "function startRace(){"
-);
 
 writeFileSync(file, html, "utf8");
 console.log("Cordillera Austral integrada en la copia de juego: ruta abierta, GLB, tres gaps y física de caída/salto.");
