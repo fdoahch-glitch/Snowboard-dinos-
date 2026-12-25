@@ -79,7 +79,7 @@ bpy.ops.mesh.primitive_cylinder_add(vertices=48,radius=13,depth=.25,location=(38
 # Iluminación y cámara de preview
 w=bpy.context.scene.world or bpy.data.worlds.new("Cielo polar"); bpy.context.scene.world=w; w.use_nodes=True; w.node_tree.nodes["Background"].inputs[0].default_value=(.24,.39,.58,1); w.node_tree.nodes["Background"].inputs[1].default_value=.6
 bpy.ops.object.light_add(type="AREA",location=(20,65,25)); l=bpy.context.object; l.data.energy=5200; l.data.shape="DISK"; l.data.size=55
-bpy.ops.object.camera_add(location=(0,300,-110)); cam=bpy.context.object; cam.rotation_euler=(pi/2,0,0); cam.data.type="ORTHO"; cam.data.ortho_scale=420
+bpy.ops.object.camera_add(location=(0,300,-110)); cam=bpy.context.object; cam.rotation_euler=(-pi/2,0,0); cam.data.type="ORTHO"; cam.data.ortho_scale=420
 scn=bpy.context.scene; scn.camera=cam; scn.render.engine="CYCLES"; scn.cycles.samples=24; scn.render.resolution_x=720; scn.render.resolution_y=1080; scn.render.resolution_percentage=80; scn.render.image_settings.file_format="PNG"; scn.render.filepath="assets/models/preview/mundo_01_cordillera.png"; scn.view_settings.view_transform="Standard"; scn.view_settings.look="Medium High Contrast"; scn.render.image_settings.color_mode="RGBA"
 bpy.ops.render.render(write_still=True)
 bpy.ops.object.select_all(action="DESELECT")
