@@ -1,0 +1,11 @@
+{
+  "appId": "cl.atrapacuentos.snowboarddinos",
+  "appName": "Snowboard Dinos",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": false
+  }
+}
