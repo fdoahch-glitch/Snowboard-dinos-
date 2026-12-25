@@ -1,0 +1,8 @@
+{
+  "appId": "cl.snowboarddinos.game",
+  "appName": "Snowboard Dinos",
+  "webDir": "www",
+  "android": {
+    "allowMixedContent": false
+  }
+}
