@@ -9,6 +9,8 @@ on:
       - "capacitor.config.json"
       - "scripts/**"
       - ".github/workflows/android-apk.yml"
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -16,13 +18,13 @@ permissions:
 
 jobs:
   build-debug-apk:
-    name: Prepare and build Android APK
+    name: Prepare, test and build Android APK
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Set up Node.js 24 (required by Capacitor 9)
+      - name: Set up Node.js 24
         uses: actions/setup-node@v4
         with:
           node-version: 24
@@ -44,8 +46,14 @@ jobs:
       - name: Verify Capacitor CLI runtime
         run: npx cap --version
 
-      - name: Copy original game into Capacitor web directory
+      - name: Copy original HTML into Capacitor web directory
         run: npm run prepare:web
+
+      - name: Apply runtime performance optimizations
+        run: npm run optimize:web
+
+      - name: Verify performance patch
+        run: npm run test:perf
 
       - name: Generate native Android project
         run: npx cap add android

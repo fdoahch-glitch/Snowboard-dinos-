@@ -2,12 +2,12 @@
   "name": "snowboard-dinos-android",
   "version": "1.0.0",
   "private": true,
-  "description": "Contenedor Android para el juego Snowboard Dinos original.",
-  "engines": {
-    "node": ">=24.0.0"
-  },
+  "description": "Contenedor Android para Snowboard Dinos con optimización de rendimiento móvil.",
+  "engines": { "node": ">=24.0.0" },
   "scripts": {
     "prepare:web": "node scripts/prepare-web.mjs",
+    "optimize:web": "node scripts/optimize-runtime.mjs",
+    "test:perf": "node scripts/test-optimization.mjs",
     "android:sync": "npx cap sync android"
   },
   "dependencies": {
