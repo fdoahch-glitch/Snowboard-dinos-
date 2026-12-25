@@ -1,7 +1,7 @@
 name: Blender — reconstrucción de mundos
 on:
   push:
-    branches: [blender-world-01-reconstruction, blender-world-02-valle-jurasico, main]
+    branches: [blender-world-01-reconstruction, blender-world-02-valle-jurasico]
     paths: ['art/blender/**', '.github/workflows/blender-worlds.yml']
   workflow_dispatch:
 permissions:
