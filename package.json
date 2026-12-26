@@ -3,7 +3,9 @@
   "version": "1.0.0",
   "private": true,
   "description": "Contenedor Android para Snowboard Dinos con optimización de rendimiento móvil.",
-  "engines": { "node": ">=24.0.0" },
+  "engines": {
+    "node": ">=24.0.0"
+  },
   "scripts": {
     "prepare:web": "node scripts/prepare-web.mjs",
     "optimize:web": "node scripts/optimize-runtime.mjs",
@@ -15,6 +17,7 @@
     "@capacitor/core": "9.2.1"
   },
   "devDependencies": {
-    "@capacitor/cli": "9.2.1"
+    "@capacitor/cli": "9.2.1",
+    "playwright": "^1.66.1"
   }
 }
