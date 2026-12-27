@@ -2,21 +2,23 @@ import { copyFileSync, existsSync, mkdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 
 const root = process.cwd();
-const source = join(root, "Snowboard_Kids_2_Babylon_WebGL2_OFFLINE (2)(1).html");
+const claudeSource = join(root, "index-claude-nuevo.html.html");
 const webDir = join(root, "www");
 const destination = join(webDir, "index.html");
 
-if (!existsSync(source)) {
-  console.error("No se encontró el HTML original en la raíz del repositorio.");
+// Se conserva una referencia al HTML original como copia de seguridad;
+// el script ahora copia la versión oficial Claude.
+if (!existsSync(claudeSource)) {
+  console.error("No se encontró el HTML de Claude (index-claude-nuevo.html.html).");
   process.exit(1);
 }
 
-const size = statSync(source).size;
+const size = statSync(claudeSource).size;
 if (size < 1_000_000) {
-  console.error(`El HTML original parece incompleto: ${size} bytes.`);
+  console.error(`El HTML de Claude parece incompleto: ${size} bytes.`);
   process.exit(1);
 }
 
 mkdirSync(webDir, { recursive: true });
-copyFileSync(source, destination);
-console.log(`HTML original copiado sin modificaciones: www/index.html (${size} bytes).`);
+copyFileSync(claudeSource, destination);
+console.log(`HTML oficial Claude copiado: www/index.html (${size} bytes).`);
