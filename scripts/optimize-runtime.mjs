@@ -66,17 +66,19 @@ safeReplace(
 // 7. tasa de emisión de nieve (solo si existe)
 safeReplace("ps.emitRate=1800;", "ps.emitRate=mob?240:650;", "tasa de emisión de nieve");
 
-// 8. sombras (solo si existe el fragmento antiguo de ShadowGenerator)
+// 8. sombras (mapa fijo de 512 y filtrado ligero en la copia de Android)
 safeReplace(
-  "new BABYLON.ShadowGenerator(1024,sun);shadowGen.useBlurExponentialShadowMap=true;shadowGen.blurKernel=12;",
+  "new BABYLON.ShadowGenerator(isAltas?2048:(isNormal?1024:512),sun);shadowGen.useBlurExponentialShadowMap=true;shadowGen.blurKernel=isAltas?24:(isNormal?16:8);",
   "new BABYLON.ShadowGenerator(512,sun);shadowGen.useBlurExponentialShadowMap=false;shadowGen.usePoissonSampling=true;",
   "sombras"
 );
 
-// 9. pipeline (solo si existe el bloque antiguo de configuración)
-// El HTML de Claude ya trae su propia configuración en initEngine, por lo que este reemplazo se omite salvo que sea explícitamente necesario.
-// Se marca como no aplicado por ahora.
-console.info("Optimización pipeline: omitida — el HTML Claude ya incluye su propia configuración de rendering pipeline.");
+// 9. postprocesado: menos muestras de antialiasing en móviles
+safeReplace(
+  "pp.samples=isAltas?4:(isNormal?2:1);",
+  "const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent);pp.samples=mob?1:2;",
+  "postprocesado móvil"
+);
 
 // 10. diagnóstico (solo si existe el listener antiguo)
 safeReplace(
