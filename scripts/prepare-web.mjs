@@ -1,24 +1,10 @@
-import { copyFileSync, existsSync, mkdirSync, statSync } from "node:fs";
+import { copyFileSync, cpSync, mkdirSync, rmSync } from "node:fs";
 import { join } from "node:path";
 
-const root = process.cwd();
-const claudeSource = join(root, "index-claude-nuevo.html.html");
-const webDir = join(root, "www");
-const destination = join(webDir, "index.html");
-
-// Se conserva una referencia al HTML original como copia de seguridad;
-// el script ahora copia la versión oficial Claude.
-if (!existsSync(claudeSource)) {
-  console.error("No se encontró el HTML de Claude (index-claude-nuevo.html.html).");
-  process.exit(1);
-}
-
-const size = statSync(claudeSource).size;
-if (size < 1_000_000) {
-  console.error(`El HTML de Claude parece incompleto: ${size} bytes.`);
-  process.exit(1);
-}
-
+const webDir = join(process.cwd(), "www");
 mkdirSync(webDir, { recursive: true });
-copyFileSync(claudeSource, destination);
-console.log(`HTML oficial Claude copiado: www/index.html (${size} bytes).`);
+copyFileSync(join(process.cwd(), "juego.html"), join(webDir, "index.html"));
+// modelos de Blender y lector de GLB
+rmSync(join(webDir, "assets"), { recursive: true, force: true });
+cpSync(join(process.cwd(), "assets"), join(webDir, "assets"), { recursive: true });
+console.log("juego.html y assets copiados a www/");

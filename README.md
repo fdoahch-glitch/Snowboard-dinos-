@@ -1,23 +1,18 @@
-# Snowboard Dinos — Android
+# Snowboard con dinosaurios chilenos — Android
 
-El HTML original permanece intacto en la raíz del repositorio. La compilación crea una copia en `www/index.html` y aplica optimizaciones de rendimiento solo a esa copia empaquetada.
+(El nombre definitivo del juego está por elegirse.)
 
-## Optimizaciones móviles
+El juego está en [`juego.html`](juego.html), con Babylon.js incluido, y usa los modelos de `assets/`. Todo funciona sin conexión: la compilación copia ambos a `www/` y Capacitor los empaqueta en la APK. Como carga archivos, en un computador hay que abrirlo desde un servidor local (por ejemplo `npx serve www`), no con doble clic.
 
-- Presupuesto de píxeles y resolución adaptativa para evitar renderizar a una resolución excesiva en pantallas de alta densidad.
-- Menos partículas de nieve y menor tasa de emisión en Android.
-- Mapa de sombras de menor coste y filtrado más ligero.
-- Menos muestras de antialiasing y postprocesos costosos en móviles.
-- Eliminación de una asignación temporal por fotograma en el seguimiento de la nieve.
-- Diagnóstico accesible desde la consola mediante `window.snowPerf()` (FPS, tiempo estimado de fotograma, escala, mallas, mallas activas, partículas y WebGL).
+Las pistas, los objetos, las tablas y los personajes se generan con Blender; ver [`art/LEEME.md`](art/LEEME.md).
 
-## Compilación y pruebas
+## Compilar y probar
 
-1. `npm run prepare:web` copia el HTML original sin modificar.
-2. `npm run optimize:web` aplica las transformaciones con comprobación estricta de coincidencias.
-3. `npm run test:perf` verifica que todas las optimizaciones estén presentes.
-4. Capacitor sincroniza los assets y Gradle genera la APK.
+1. `npm install`
+2. `npm run prepare:web`
+3. `npm run test:game` abre el juego y arranca las 15 pistas (requiere `npx playwright install chromium`).
+4. `npx cap add android && npx cap sync android`, y luego `./gradlew assembleDebug` dentro de `android/`.
 
-GitHub Actions ejecuta estas comprobaciones en cada PR y al publicar cambios en `main`. La APK debug queda disponible como artefacto `snowboard-dinos-debug-apk`.
+GitHub Actions hace estos pasos en cada PR y al publicar en `main`, y deja la APK como artefacto `snowboard-dinos-debug-apk`.
 
-Las métricas de Actions no sustituyen una prueba en el teléfono real; el diagnóstico `window.snowPerf()` permite comprobar el rendimiento durante la partida en Android.
+Para revisar el rendimiento en el teléfono, `window.snowPerf()` en la consola muestra FPS, mallas y escala de resolución.

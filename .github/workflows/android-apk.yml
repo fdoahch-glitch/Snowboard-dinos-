@@ -4,7 +4,10 @@ on:
   push:
     branches: [main]
     paths:
-      - "Snowboard_Kids_2_Babylon_WebGL2_OFFLINE (2)(1).html"
+      - "juego.html"
+      - "assets/**"
+      - "tests/**"
+      - "package-lock.json"
       - "package.json"
       - "capacitor.config.json"
       - "scripts/**"
@@ -46,14 +49,14 @@ jobs:
       - name: Verify Capacitor CLI runtime
         run: npx cap --version
 
-      - name: Copy original HTML into Capacitor web directory
+      - name: Copy game into Capacitor web directory
         run: npm run prepare:web
 
-      - name: Apply runtime performance optimizations
-        run: npm run optimize:web
+      - name: Install test browser
+        run: npx playwright install --with-deps chromium
 
-      - name: Verify performance patch
-        run: npm run test:perf
+      - name: Smoke test all 15 tracks
+        run: npm run test:game
 
       - name: Generate native Android project
         run: npx cap add android
