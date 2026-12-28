@@ -1205,15 +1205,6 @@ cloudCard=function(p,k,R){
   const pl=BABYLON.MeshBuilder.CreatePlane('w3cloud',{width:124+k%3*42,height:58},scene);pl.material=W3.cloudM4;pl.position.copyFrom(p);pl.billboardMode=7;pl.parent=R;pl.isPickable=false;
 };
 /* ===== Cielo AAA: domo equirectangular con degradado, nubes y estrellas ===== */
-const G4SKY={
-  day:{top:[.01,.06,.4],mid:[.045,.24,.78],hor:[.56,.78,.99],bot:[.46,.66,.9],bot2:[.34,.52,.8],clouds:1,haze:.16},
-  warm:{top:[.02,.1,.46],mid:[.1,.32,.8],hor:[.86,.82,.78],bot:[.62,.66,.82],bot2:[.4,.48,.72],clouds:.85,haze:.22},
-  trop:{top:[.01,.1,.5],mid:[.04,.36,.82],hor:[.58,.86,.96],bot:[.36,.7,.86],bot2:[.24,.56,.76],clouds:1,haze:.2},
-  castle:{top:[.03,.04,.24],mid:[.18,.14,.46],hor:[.85,.6,.74],bot:[.56,.44,.66],bot2:[.36,.3,.54],clouds:.7,haze:.24},
-  ice:{top:[.008,.055,.38],mid:[.04,.23,.76],hor:[.58,.8,.99],bot:[.46,.68,.92],bot2:[.32,.5,.82],clouds:.75,haze:.17},
-  night:{top:[.004,.006,.026],mid:[.012,.02,.07],hor:[.06,.07,.2],bot:[.028,.032,.09],bot2:[.012,.015,.045],clouds:0,haze:0,stars:1},
-  space:{top:[.004,.003,.022],mid:[.014,.012,.07],hor:[.13,.08,.3],bot:[.04,.035,.12],bot2:[.016,.014,.05],clouds:0,haze:0,stars:1.2}
-};
 function _g4skyKey(t){
   const th=t.theme,id=t.id;
   if(th==='space')return'space';
@@ -1225,45 +1216,21 @@ function _g4skyKey(t){
   if(th==='ice')return'ice';
   return'day'
 }
-function _g4paintSky(pal){
-  let T=W3.skyT4;
-  if(!T)T=W3.skyT4=new BABYLON.DynamicTexture('skyT4',{width:1024,height:512},scene,true);
-  const c=T.getContext(),W=1024,H=512,hy=H*.5,rgb=a=>'rgb('+Math.round(a[0]*255)+','+Math.round(a[1]*255)+','+Math.round(a[2]*255)+')';
-  const mx=(a,b,k)=>[a[0]*(1-k)+b[0]*k,a[1]*(1-k)+b[1]*k,a[2]*(1-k)+b[2]*k];
-  const g=c.createLinearGradient(0,0,0,H);
-  g.addColorStop(0,rgb(pal.bot2));g.addColorStop(.3,rgb(pal.bot));g.addColorStop(.497,rgb(pal.hor));g.addColorStop(.503,rgb(pal.hor));g.addColorStop(.532,rgb(mx(pal.hor,pal.mid,.42)));g.addColorStop(.585,rgb(pal.mid));g.addColorStop(.7,rgb(mx(pal.mid,pal.top,.55)));g.addColorStop(.86,rgb(pal.top));g.addColorStop(1,rgb(mx(pal.top,[0,0,0],.18)));
-  c.fillStyle=g;c.fillRect(0,0,W,H);
-  let sd=4242;const r=()=>{sd=(sd*1664525+1013904223)>>>0;return sd/4294967296};
-  const blob=(x,y,rx,ry,stops)=>{for(const ox of[-W,0,W]){const gr=c.createRadialGradient(x+ox,y,0,x+ox,y,rx);for(const st of stops)gr.addColorStop(st[0],st[1]);c.save();c.translate(x+ox,y);c.scale(1,ry/rx);c.translate(-(x+ox),-y);c.fillStyle=gr;c.fillRect(x+ox-rx,y-rx,rx*2,rx*2);c.restore()}};
-  if(pal.clouds){
-    const nc=Math.round(15*pal.clouds);
-    for(let j=0;j<nc;j++){
-      const cx=r()*W,cy=hy+26+r()*72,cs=.65+r()*.75,np=5+Math.floor(r()*4),sk=(r()-.5)*.8;
-      for(let i=0;i<np;i++){const x=cx+(r()-.5)*164*cs,y=cy+11+r()*7,rx=(36+r()*40)*cs,ry=(6+r()*5)*cs;blob(x,y,rx,ry,[[0,'rgba(126,154,204,'+(.13+r()*.09).toFixed(3)+')'],[1,'rgba(126,154,204,0)']])}
-      for(let i=0;i<np;i++){const t=np>1?i/(np-1)-.5:0,x=cx+t*176*cs+(r()-.5)*18,y=cy-Math.cos(t*3.1)*11*cs+sk*(i-.5)*7*cs+(r()-.5)*6,rx=(32+r()*34)*cs,ry=(10+r()*9)*cs,a=.22+r()*.2;blob(x,y,rx,ry,[[0,'rgba(255,255,255,'+a.toFixed(3)+')'],[.62,'rgba(250,252,255,'+(a*.55).toFixed(3)+')'],[1,'rgba(250,252,255,0)']])}
-    }
-  }
-  if(pal.stars){
-    for(let i=0;i<Math.round(1000*pal.stars);i++){const x=r()*W,y=hy+r()*250,sz=r()<.08?2:1;c.fillStyle='rgba(255,255,255,'+(.25+r()*.75).toFixed(2)+')';c.fillRect(x,y,sz,sz)}
-    for(let i=0;i<5;i++){const x=r()*W,y=hy+40+r()*120,rx=120+r()*170,ry=26+r()*34;blob(x,y,rx,ry,[[0,'rgba(120,110,220,.10)'],[.6,'rgba(70,120,220,.05)'],[1,'rgba(70,120,220,0)']])}
-  }
-  if(pal.haze){const hg=c.createLinearGradient(0,hy-12,0,hy+24);hg.addColorStop(0,'rgba(255,255,255,0)');hg.addColorStop(.5,'rgba(255,255,255,'+pal.haze+')');hg.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=hg;c.fillRect(0,hy-12,W,36)}
-  T.update();
-}
 skyFor=function(t){
   try{
-    const key=_g4skyKey(t),pal=G4SKY[key];
+    const key=_g4skyKey(t);
     if(!W3.skyDome4){
       const old=scene.getMeshByName('skyBox');if(old)old.setEnabled(false);
       const m=new BABYLON.PBRMaterial('skyM4',scene);
       m.unlit=true;m.albedoColor=new BABYLON.Color3(1,1,1);m.backFaceCulling=false;m.fogEnabled=false;
       const d=BABYLON.MeshBuilder.CreateSphere('skyDome4',{diameter:860,segments:24},scene);
-      d.material=m;d.infiniteDistance=false;d.applyFog=false;d.isPickable=false;d.renderingGroupId=0;d.alwaysSelectAsActiveMesh=true;
+      d.material=m;d.rotation.x=.3;d.infiniteDistance=false;d.applyFog=false;d.isPickable=false;d.renderingGroupId=0;d.alwaysSelectAsActiveMesh=true;
       W3.skyDome4=d;W3.skyMat4=m;
       scene.onBeforeRenderObservable.add(()=>{const c=scene.activeCamera;if(c&&W3.skyDome4)W3.skyDome4.position.copyFrom(c.globalPosition||c.position)});
       W3.skyKey4='';
     }
-    if(W3.skyKey4!==key){_g4paintSky(pal);W3.skyMat4.albedoTexture=W3.skyT4;W3.skyMat4.markAsDirty&&W3.skyMat4.markAsDirty(true);W3.skyKey4=key}
+    if(W3.skyKey4!==key){const T=W3.skyTex||(W3.skyTex={});W3.skyMat4.albedoTexture=T[key]||(T[key]=new BABYLON.Texture('assets/cielos/'+key+'.jpg',scene,false,false));W3.skyKey4=key}
+    gradeColor(key);
     W3.sky=key;
   }catch(e){console.warn('sky4',e)}
 };
@@ -1418,8 +1385,8 @@ function freeActors(){for(const q of M3.actors){q.groups.forEach(g=>g.dispose())
 function play(a,name,speed=1){const g=a.anims[name];if(!g)return;g.speedRatio=speed;if(a.current===g)return;const old=a.current;a.current=g;g.start(true,speed);g.enableBlending=true;for(const t of g.targetedAnimations){t.animation.enableBlending=true;t.animation.blendingSpeed=.12}if(old)old.stop()}
 function sizeActor(a,maxH,maxL){a.node.computeWorldMatrix(true);let lo=new BABYLON.Vector3(1e9,1e9,1e9),hi=lo.scale(-1);for(const m of a.node.getChildMeshes()){if(!m.getTotalVertices())continue;m.computeWorldMatrix(true);const b=m.getBoundingInfo().boundingBox;lo=BABYLON.Vector3.Minimize(lo,b.minimumWorld);hi=BABYLON.Vector3.Maximize(hi,b.maximumWorld)}const d=hi.subtract(lo);return Math.min(maxH/(d.y||1),maxL/(Math.max(d.z,d.x)||1))}
 function shadowDisc(){
- if(!M3.discMat){const t=dtex('sombra',64,(c,S)=>{const g=c.createRadialGradient(32,32,2,32,32,31);g.addColorStop(0,'rgba(30,50,100,.55)');g.addColorStop(.6,'rgba(30,50,100,.32)');g.addColorStop(1,'rgba(30,50,100,0)');c.clearRect(0,0,S,S);c.fillStyle=g;c.fillRect(0,0,S,S)});t.hasAlpha=true;const m=M3.discMat=new BABYLON.StandardMaterial('sombraM',scene);m.disableLighting=true;m.emissiveTexture=t;m.opacityTexture=t;m.zOffset=-4}
- const d=BABYLON.MeshBuilder.CreateGround('sombra',{width:3,height:5.4},scene);d.material=M3.discMat;d.parent=trackRoot;d.isPickable=false;return d;
+ if(!M3.discMat){const t=dtex('sombra',64,(c,S)=>{c.clearRect(0,0,S,S);for(const [r,a] of [[31,.34],[17,.42]]){const g=c.createRadialGradient(32,32,1,32,32,r);g.addColorStop(0,'rgba(24,42,92,'+a+')');g.addColorStop(.45,'rgba(24,42,92,'+a*.7+')');g.addColorStop(1,'rgba(24,42,92,0)');c.fillStyle=g;c.fillRect(0,0,S,S)}});t.hasAlpha=true;const m=M3.discMat=new BABYLON.StandardMaterial('sombraM',scene);m.disableLighting=true;m.emissiveTexture=t;m.opacityTexture=t;m.zOffset=-4}
+ const d=BABYLON.MeshBuilder.CreateGround('sombra',{width:4.2,height:6.6},scene);d.material=M3.discMat;d.parent=trackRoot;d.isPickable=false;return d;
 }
 
 // --- Pista ---
@@ -1431,7 +1398,7 @@ makeTrack=function(){
  scene.clearColor=BABYLON.Color4.FromHexString('#'+t.sky.toString(16).padStart(6,'0')+'ff');
  scene.fogMode=BABYLON.Scene.FOGMODE_EXP2;scene.ambientColor=new BABYLON.Color3(.45,.5,.58);
  M3.mat.emissiveColor=new BABYLON.Color3(...(NIGHT[id]||[1,1,1]));
- for(const src of Object.values(asset.meshes)){const m=src.clone(src.name,trackRoot);m.setEnabled(true);m.freezeWorldMatrix()}
+ for(const src of Object.values(asset.meshes)){const m=src.clone(src.name,trackRoot);m.setEnabled(true);if(src.name.startsWith('suelo'))m.material=snowMaterial();m.freezeWorldMatrix()}
  for(const [name,list] of Object.entries(asset.props)){
   if(name.startsWith('dino:'))statues(name.slice(5),list);
   else if(name==='ptero')for(const it of list){const a=place('ptero',new BABYLON.Vector3(it[0],it[1],it[2]),it[3],it[4]),b=place('ptero2',a.position,it[3],it[4]);M3.flyers.push({a,b,c:a.position.clone(),ph:it[2]*.013,r:18+Math.abs(it[0])%14})}
@@ -1510,7 +1477,7 @@ function riders3(){
   play(d.a,r.finish?(r.finish<=2?'Cheer':'Idle'):r.stun>0?'Hurt':air?(r.grabScore>.1?'Grab':'Jump'):'Ride',air?1:.8+Math.min(1,r.speed/60)*.5);
   d.spin.rotation.y=air&&r.trick>.3?r.trick*5:0;r.boardRoot.rotation.x=0;r.root.rotation.x=0;r.root.rotation.y=Math.PI+forwardYaw(Math.min(r.s,trackData.length));tilt(d.turn,Math.min(r.s,trackData.length),r.x);
  }
- for(const {r,m} of M3.shadows){const s=Math.min(r.s,trackData.length);m.position.copyFrom(point(s,r.x,.09));m.rotation.y=forwardYaw(s);tilt(m,s,r.x);m.scaling.setAll(clamp(1-r.height*.06,.35,1))}
+ for(const {r,m} of M3.shadows){const s=Math.min(r.s,trackData.length);m.position.copyFrom(point(s,r.x-.7,.1));m.rotation.y=forwardYaw(s);tilt(m,s,r.x);m.scaling.setAll(clamp(1-r.height*.06,.35,1))}
 }
 function scenery3(){
  const now=performance.now()/1000,z=camera?camera.position.z:0;
@@ -1543,6 +1510,149 @@ startRace=function(){
   $('menu').classList.add('hidden');gameState=next;
  }).catch(e=>{console.error(e);showPanel('<div class="logo" style="font-size:30px">No se pudo cargar la pista</div><p class="sub">'+String(e.message||e)+'</p><div class="row"><button class="action" id="m3back">Volver al menú</button></div>');$('m3back').onclick=()=>mainMenu()});
 };
+// ===== Acabado visual: color, nieve con relieve y partículas =====
+// Color de cada cielo: exposición, contraste y tinte de sombras y luces
+const GRADE={day:[1.1,1.28,220,35,38,25],warm:[1.1,1.25,230,45,32,55],trop:[1.08,1.28,200,35,48,30],castle:[1.14,1.22,265,45,12,55],ice:[1.06,1.3,212,55,195,20],night:[1.3,1.2,235,50,215,30],space:[1.3,1.2,268,55,185,35]};
+function gradeColor(key){
+ const [exp,con,sh,shd,hi,hid]=GRADE[key]||GRADE.day,ip=scene.imageProcessingConfiguration;
+ ip.exposure=exp;ip.contrast=con;
+ const c=ip.colorCurves||new BABYLON.ColorCurves();
+ c.globalSaturation=8;c.shadowsHue=sh;c.shadowsDensity=shd;c.shadowsSaturation=35;c.highlightsHue=hi;c.highlightsDensity=hid;c.highlightsSaturation=20;
+ ip.colorCurves=c;ip.colorCurvesEnabled=true;
+ ip.vignetteEnabled=true;ip.vignetteWeight=1.8;ip.vignetteColor=new BABYLON.Color4(.02,.05,.12,0);
+}
+// Textura que se repite sin costuras: mapa de relieve (RGB) y manchas suaves (A), hechos con ruido
+function snowTexture(){
+ const N=256,h=new Float32Array(N*N),low=new Float32Array(N*N),r=rng(91);
+ const octave=(out,cells,amp)=>{const g=Array.from({length:cells*cells},()=>r());
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){const u=x/N*cells,v=y/N*cells,x0=u|0,y0=v|0,fx=u-x0,fy=v-y0,sx=fx*fx*(3-2*fx),sy=fy*fy*(3-2*fy),at=(i,j)=>g[(j%cells)*cells+(i%cells)],a=at(x0,y0),b=at(x0+1,y0),c=at(x0,y0+1),d=at(x0+1,y0+1);out[y*N+x]+=amp*(a+(b-a)*sx+(c-a)*sy+(a-b-c+d)*sx*sy)}};
+ octave(h,8,1);octave(h,16,.5);octave(h,32,.3);octave(h,64,.14);octave(low,4,.6);octave(low,9,.4);
+ const data=new Uint8Array(N*N*4);
+ for(let y=0;y<N;y++)for(let x=0;x<N;x++){const i=y*N+x,dx=(h[y*N+(x+1)%N]-h[y*N+(x+N-1)%N])*5,dy=(h[((y+1)%N)*N+x]-h[((y+N-1)%N)*N+x])*5,l=Math.hypot(dx,dy,1);
+  data[4*i]=(-dx/l*.5+.5)*255;data[4*i+1]=(-dy/l*.5+.5)*255;data[4*i+2]=(1/l*.5+.5)*255;data[4*i+3]=clamp(low[i],0,1)*255}
+ const t=BABYLON.RawTexture.CreateRGBATexture(data,N,N,scene,true,false,BABYLON.Texture.TRILINEAR_SAMPLINGMODE);t.wrapU=t.wrapV=1;t.anisotropicFilteringLevel=4;return t;
+}
+class SnowPlugin extends BABYLON.MaterialPluginBase{
+ constructor(material,texture){super(material,'Nieve',200,{NIEVE:false});this.texture=texture;this._enable(true)}
+ getClassName(){return'SnowPlugin'}
+ prepareDefines(defines){defines.NIEVE=true}
+ getSamplers(list){list.push('nieveMapa')}
+ bindForSubMesh(ubo){ubo.setTexture('nieveMapa',this.texture)}
+ getCustomCode(type){return type!=='fragment'?null:{
+  CUSTOM_FRAGMENT_DEFINITIONS:'uniform sampler2D nieveMapa;',
+  CUSTOM_FRAGMENT_BEFORE_FOG:`
+   {vec2 p=vPositionW.xz;float lejos=length(vEyePosition.xyz-vPositionW),cerca=1.0-smoothstep(40.0,170.0,lejos);
+   vec2 r=(texture2D(nieveMapa,p/13.0).xy*2.0-1.0)*.65+(texture2D(nieveMapa,p/3.1+vec2(.37,.11)).xy*2.0-1.0)*.45*cerca;
+   color.rgb*=1.0+dot(r,vec2(.82,-.57))*.26;
+   color.rgb*=mix(vec3(.9,.94,1.0),vec3(1.05,1.04,1.02),texture2D(nieveMapa,p/71.0).a);
+   float g=fract(sin(dot(mod(floor(p*6.0),289.0),vec2(12.9898,78.233)))*43758.5453);
+   color.rgb+=vec3(step(.983,g)*cerca*.45*step(.45,fract(g*91.0+lejos*.3)));}`}}
+}
+function snowMaterial(){
+ if(!M3.snowMat){const m=M3.snowMat=new BABYLON.StandardMaterial('nieveHorneada',scene);m.disableLighting=true;m.emissiveColor=BABYLON.Color3.White();new SnowPlugin(m,snowTexture())}
+ return M3.snowMat;
+}
+// Partículas: nieve que levanta cada tabla, chispas con turbo y brasas junto a la lava
+const FX={spray:[],embers:null};
+function particles(name,capacity,texture){
+ const p=new BABYLON.ParticleSystem(name,capacity,scene);p.particleTexture=texture;p.emitter=new BABYLON.Vector3();p.emitRate=0;p.updateSpeed=.016;p.start();return p;
+}
+function particleDot(){return FX.dot||(FX.dot=dtex('punto',32,(c,S)=>{const g=c.createRadialGradient(16,16,1,16,16,15);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.55,'rgba(255,255,255,.7)');g.addColorStop(1,'rgba(255,255,255,0)');c.clearRect(0,0,S,S);c.fillStyle=g;c.fillRect(0,0,S,S)}))}
+function sprayFor(i){
+ let p=FX.spray[i];if(p)return p;
+ const t=particleDot();t.hasAlpha=true;p=FX.spray[i]=particles('estela'+i,i?50:110,t);
+ p.minSize=.12;p.maxSize=.5;p.minLifeTime=.18;p.maxLifeTime=.45;p.minEmitPower=1;p.maxEmitPower=2.4;p.gravity=new BABYLON.Vector3(0,-14,0);
+ p.minEmitBox=new BABYLON.Vector3(-.8,0,-.3);p.maxEmitBox=new BABYLON.Vector3(.8,.2,.3);p.blendMode=BABYLON.ParticleSystem.BLENDMODE_STANDARD;p.colorDead=new BABYLON.Color4(1,1,1,0);
+ return p;
+}
+function embers(){
+ if(FX.embers)return FX.embers;
+ const p=FX.embers=particles('brasas',140,particleDot());
+ p.minSize=.12;p.maxSize=.35;p.minLifeTime=2;p.maxLifeTime=3.5;p.minEmitPower=1;p.maxEmitPower=3;
+ p.direction1=new BABYLON.Vector3(-.6,1.5,-.4);p.direction2=new BABYLON.Vector3(.6,3,.4);
+ p.minEmitBox=new BABYLON.Vector3(-34,-6,5);p.maxEmitBox=new BABYLON.Vector3(34,0,70);
+ p.color1=new BABYLON.Color4(1,.55,.12,1);p.color2=new BABYLON.Color4(1,.25,.05,1);p.colorDead=new BABYLON.Color4(.4,.05,0,0);p.blendMode=BABYLON.ParticleSystem.BLENDMODE_ADD;
+ return p;
+}
+const _tickFx=frameUpdate;
+frameUpdate=function(dt){
+ _tickFx(dt);
+ const on=!paused&&(gameState==='race'||gameState==='countdown');
+ for(let i=0;i<4;i++){
+  const r=racers[i];if(!r||!r.dino){if(FX.spray[i])FX.spray[i].emitRate=0;continue}
+  const p=sprayFor(i),s=Math.min(r.s,trackData.length),d=tangent(s),turbo=r.boost>0,lean=clamp(r.vx*.12,-2.5,2.5);
+  p.emitter.copyFrom(point(s,r.x,r.height+.15)).subtractInPlace(d.scale(2));
+  p.direction1.set(-d.x*5-2-lean,1.6,-d.z*5);p.direction2.set(-d.x*11+2-lean,4.5,-d.z*11);
+  if(turbo){p.color1.set(1,.86,.35,1);p.color2.set(1,.55,.2,.9)}else{p.color1.set(1,1,1,.9);p.color2.set(.82,.91,1,.75)}
+  p.emitRate=on&&r.height<.3&&r.speed>8?Math.min(1,r.speed/55)*(i?70:170)+(turbo?60:0):0;
+ }
+ const lava=trackData&&(trackData.id===7||trackData.id===14)&&on;
+ if(lava){const p=embers();p.emitter.copyFrom(camera.position);p.emitter.y-=6;p.emitRate=40}else if(FX.embers)FX.embers.emitRate=0;
+};
+const _menuFx=mainMenu;mainMenu=function(){for(const p of FX.spray)if(p)p.emitRate=0;if(FX.embers)FX.embers.emitRate=0;_menuFx()};
+
+// ===== Menús sencillos =====
+// El inicio muestra solo lo principal; el resto se agrupa en tres pantallas. Los botones son los mismos de antes.
+const UI_CSS=document.createElement('style');
+UI_CSS.textContent=`
+#panel.simple{width:min(440px,100%);text-align:center}
+.simple .ui-title{font-weight:900;font-style:italic;font-size:clamp(34px,11vw,50px);line-height:1;margin:6px 0 4px;color:#ffd34e;text-shadow:0 4px 0 rgba(0,0,0,.35)}
+.simple .ui-sub{margin:0 0 18px;color:var(--muted2);font-weight:600;font-size:14px}
+.simple .ui-list{display:flex;flex-direction:column;gap:10px;margin:0}
+.simple .ui-list>button{width:100%;min-height:56px;margin:0;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:12px;text-align:center}
+.simple .ui-list>.hero-play{min-height:74px;font-size:24px}
+.simple .ui-list>.mode-card{justify-content:flex-start;text-align:left}
+.simple .hero-stats{margin:16px 0 0}
+#panel .ui-tracks{grid-template-columns:1fr;gap:8px;margin:10px 0}
+#panel .ui-tracks .panel-card{display:flex;flex-wrap:wrap;align-items:center;gap:10px;text-align:left;padding:8px 12px;min-height:0}
+#panel .ui-tracks .panel-card>:first-child{width:34px;height:34px;margin:0;flex:0 0 34px}
+#panel .ui-tracks .panel-card strong{flex:1;margin:0;font-size:14px}
+#panel .ui-tracks .panel-card small{display:none;flex-basis:100%;margin:0}
+#panel .ui-tracks .panel-card.selected small{display:block}
+#panel .ui-tracks+.panel-row{position:sticky;bottom:-2px;padding:10px 0;margin:0;background:linear-gradient(transparent,rgba(8,18,40,.96) 35%)}
+`;
+document.head.appendChild(UI_CSS);
+function uiScreen(title,sub,nodes,back){
+ const panel=$('panel');panel.innerHTML='';panel.className='panel simple';
+ const add=(tag,cls,text)=>{const n=document.createElement(tag);n.className=cls;n.textContent=text;panel.appendChild(n);return n};
+ add('h1','ui-title',title);if(sub)add('p','ui-sub',sub);
+ const list=add('div','ui-list','');for(const n of nodes)if(n)list.appendChild(n);
+ if(back){const b=add('button','btn-aaa btn-dark','← Volver');b.style.marginTop='16px';b.onclick=e=>{e.stopPropagation();mainMenu()}}
+ panel.scrollTop=0;return list;
+}
+function uiButton(label,cls,fn){const b=document.createElement('button');b.className=cls;b.textContent=label;b.onclick=e=>{e.stopPropagation();fn()};return b}
+const _menuUi=mainMenu;
+mainMenu=function(){
+ _menuUi();
+ const panel=$('panel'),all=[...panel.querySelectorAll('button')],byText=re=>all.find(b=>re.test(b.textContent)),byId=id=>all.find(b=>b.id===id);
+ const play=panel.querySelector('.hero-play'),stats=panel.querySelector('.hero-stats');
+ const modes=all.filter(b=>b.classList.contains('mode-card')&&b.dataset.mode!=='story'),career=byText(/Carrera, nivel/);
+ const dino=['characters','boards','costumes','paint'].map(byId),town=byId('town');
+ const extra=[byId('settings'),byId('report'),byText(/Actualizar/),byText(/Desbloquear|progreso/i)];
+ if(!play)return;
+ const names={characters:'👤 Personajes',boards:'🏂 Tablas',costumes:'🧥 Vestimentas',paint:'🎨 Pintar la tabla',settings:'⚙ Controles y opciones',report:'ⓘ Información'};
+ for(const b of [...dino,...extra])if(b){if(names[b.id])b.textContent=names[b.id];b.className='btn-aaa btn-dark'}
+ if(career)career.className='btn-aaa btn-dark';
+ play.textContent='▶ Jugar';
+ uiScreen('SLOPE CRASHERS','Snowboard prehistórico en los cerros de Chile',[play,
+  uiButton('🎮 Más modos de juego','btn-aaa btn-dark',()=>uiScreen('Modos','',[career,...modes],true)),
+  uiButton('🦕 Mi dinosaurio y tabla','btn-aaa btn-dark',()=>uiScreen('Mi dino','',dino,true)),
+  town&&Object.assign(town,{textContent:'🏘️ Aldea Jurásica',className:'btn-aaa btn-dark'}),
+  uiButton('⚙ Ajustes','btn-aaa btn-dark',()=>uiScreen('Ajustes','',extra,true))]);
+ if(stats)panel.appendChild(stats);
+};
+// Con un solo jugador se pasa directo a elegir la pista
+const singlePlayer=()=>['story','time','skill','training'].includes(mode);
+const _players=choosePlayers;choosePlayers=function(){if(singlePlayer())mainMenu();else _players()};
+chooseMode=function(m){mode=m;trackIndex=m==='skill'?11:0;if(singlePlayer()){playerCount=1;chooseTrack()}else _players()};
+const _tracks=chooseTrack;
+chooseTrack=function(){
+ const top=$('panel').querySelector('.ui-tracks')?$('panel').scrollTop:null;
+ _tracks();
+ const grid=$('panel').querySelector('.panel-grid');if(!grid)return;grid.classList.add('ui-tracks');
+ if(top!==null)$('panel').scrollTop=top;
+};
+
 try{if(initEngine())mainMenu()}catch(err){showPanel(`<div class="logo">ERROR DE INICIO</div><p class="sub">${String(err.message||err)}</p><p class="muted">Este juego necesita un navegador con WebGL 2 habilitado.</p>`)}
 })();
 </script>

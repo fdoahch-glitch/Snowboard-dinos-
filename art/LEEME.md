@@ -27,3 +27,7 @@ python art/blender/pistas.py        # o solo algunas: python art/blender/pistas.
 - Se modela en coordenadas del juego (Y arriba, +Z hacia delante); `lib.py` convierte al exportar.
 - La luz y las sombras del escenario van pintadas en los colores de los vértices y se dibujan sin luces, para que rinda en el teléfono.
 - `fuente/` guarda los modelos originales de dinosaurios y jefes (tomados del repositorio Dino-run) que `dinos.py` vuelve a animar.
+
+## Cielos
+
+`python art/blender/cielos.py` genera `assets/cielos/*.jpg`: los siete cielos en 360°, con nubes, sol en alto rango y estrellas. No son fotos HDRI; se renderizan con Blender.

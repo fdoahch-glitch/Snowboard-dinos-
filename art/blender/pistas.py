@@ -321,10 +321,12 @@ class Track:
         grid = {}
         for cx, cz, cr in self.casters:
             sx, sz = cx - lib.SUN.x * cr * .9, cz - lib.SUN.z * cr * .9
-            for gx in range(int((sx - cr * 1.6) // 8), int((sx + cr * 1.6) // 8) + 1):
-                for gz in range(int((sz - cr * 1.6) // 8), int((sz + cr * 1.6) // 8) + 1):
+            for gx in range(int((sx - cr * 2.6) // 8), int((sx + cr * 2.6) // 8) + 1):
+                for gz in range(int((sz - cr * 2.6) // 8), int((sz + cr * 2.6) // 8) + 1):
                     grid.setdefault((gx, gz), []).append((sx, sz, cr))
         pts, cols = [], []
+        lado = math.hypot(lib.SUN.x, lib.SUN.z)
+        ux, uz = -lib.SUN.x / lado, -lib.SUN.z / lado
         for row in range(rows):
             s = s0 + row * DS
             for x in cols_x:
@@ -332,9 +334,16 @@ class Track:
                 c = self.color(s, x, row)
                 sh = 0.0
                 for sx, sz, cr in grid.get((int(p.x // 8), int(p.z // 8)), ()):
-                    d = math.hypot(p.x - sx, p.z - sz) / (cr * 1.5)
+                    # elipse alargada en la dirección contraria al sol, con borde difuso
+                    dx, dz = p.x - sx, p.z - sz
+                    largo, ancho = dx * ux + dz * uz, dz * ux - dx * uz
+                    d = math.hypot(largo / (cr * 2.1), ancho / (cr * 1.25))
                     if d < 1:
-                        sh = max(sh, (1 - d * d))
+                        sh = max(sh, (1 - d * d) ** 1.5)
+                    # oclusión ambiental: la nieve se oscurece pegada a la base del objeto
+                    base = math.hypot(dx - lib.SUN.x * cr * .9, dz - lib.SUN.z * cr * .9) / cr
+                    if base < 1:
+                        sh = max(sh, .85 * (1 - base * base))
                 pts.append(p)
                 cols.append(mix(c, c * .62 + V((0, .01, .07)), sh))
         # luz según la pendiente
