@@ -10,7 +10,7 @@ const web = resolve("www");
 const source = readFileSync(join(web, "index.html"), "utf8");
 const end = source.lastIndexOf("})();");
 // acceso de prueba al estado interno; solo existe en la página que sirve esta prueba
-const hook = "window.__t={engine,TRACKS,M3,SND,SFX,audio,state:()=>gameState,start(i,m='story',p=1){mode=m;trackIndex=i;playerCount=p;return startRace()},tick(){frameUpdate(1/30)},draw(){scene.render()},racers:()=>racers,scene:()=>scene};";
+const hook = "window.__t={engine,TRACKS,M3,state:()=>gameState,start(i,m='story',p=1){mode=m;trackIndex=i;playerCount=p;return startRace()},tick(){frameUpdate(1/30)},draw(){scene.render()},racers:()=>racers,scene:()=>scene};";
 const page0 = source.slice(0, end) + hook + source.slice(end);
 const types = { ".html": "text/html", ".js": "text/javascript", ".json": "application/json", ".glb": "model/gltf-binary" };
 const server = createServer((req, res) => {
@@ -43,14 +43,6 @@ try {
   await page.waitForFunction(() => window.__t, null, { timeout: 120000 });
   const total = await page.evaluate(() => { __t.engine.stopRenderLoop(); return __t.TRACKS.length; });
   if (total !== 15) failures.push(`Se esperaban 15 pistas y hay ${total}`);
-  // los sonidos se decodifican todos y la música arranca al tocar la pantalla
-  await page.mouse.click(5, 5);
-  const sound = await page.waitForFunction(() => __t.SFX.every((n) => __t.SND.buf[n]) && __t.SND.music && !__t.SND.music.paused && __t.SND.song, null, { timeout: 30000 }).then((h) => h.jsonValue(), () => null);
-  if (sound !== "menu") failures.push("Los sonidos o la música del menú no cargaron");
-  for (const song of ["menu", "carrera1", "carrera2", "noche", "jefe", "victoria"]) {
-    const res = await page.request.head(`${base}assets/sonidos/musica_${song}.mp3`);
-    if (!res.ok()) failures.push("Falta la música " + song);
-  }
   for (let i = 0; i < total; i++) {
     const r = await page.evaluate(async (i) => {
       await __t.start(i);
