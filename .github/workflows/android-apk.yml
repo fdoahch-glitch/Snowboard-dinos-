@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - "juego.html"
+      - "assets/**"
       - "tests/**"
       - "package-lock.json"
       - "package.json"

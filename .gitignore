@@ -4,3 +4,5 @@ android/
 .DS_Store
 *.apk
 *.aab
+www/assets/
+__pycache__/

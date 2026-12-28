@@ -2,7 +2,9 @@
 
 (El nombre definitivo del juego está por elegirse.)
 
-El juego completo está en [`juego.html`](juego.html): un solo archivo que funciona sin conexión, con Babylon.js incluido. La compilación lo copia a `www/index.html` y Capacitor lo empaqueta en la APK.
+El juego está en [`juego.html`](juego.html), con Babylon.js incluido, y usa los modelos de `assets/`. Todo funciona sin conexión: la compilación copia ambos a `www/` y Capacitor los empaqueta en la APK. Como carga archivos, en un computador hay que abrirlo desde un servidor local (por ejemplo `npx serve www`), no con doble clic.
+
+Las pistas, los objetos, las tablas y los personajes se generan con Blender; ver [`art/LEEME.md`](art/LEEME.md).
 
 ## Compilar y probar
 
